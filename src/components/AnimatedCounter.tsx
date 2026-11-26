@@ -14,19 +14,15 @@ export const AnimatedCounter: React.FC<Props> = ({
   duration = 1.6, 
   className = '' 
 }) => {
-  const [count, setCount] = useState(0);
+  const prefersReducedMotion =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const [count, setCount] = useState(() => (prefersReducedMotion ? value : 0));
   const ref = useRef<HTMLSpanElement>(null);
   const isInView = useInView(ref, { once: true, margin: '-20px' });
 
   useEffect(() => {
-    // Check reduced motion preference
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (mediaQuery.matches) {
-      setCount(value);
-      return;
-    }
-
-    if (!isInView) return;
+    if (prefersReducedMotion || !isInView) return;
 
     let startTime: number | null = null;
     let animationFrameId: number;
@@ -48,7 +44,7 @@ export const AnimatedCounter: React.FC<Props> = ({
 
     animationFrameId = requestAnimationFrame(step);
     return () => cancelAnimationFrame(animationFrameId);
-  }, [isInView, value, duration]);
+  }, [isInView, value, duration, prefersReducedMotion]);
 
   return (
     <span ref={ref} className={className}>

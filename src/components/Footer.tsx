@@ -17,19 +17,6 @@ export const Footer: React.FC<Props> = ({ lang, onLanguageChange, onOpenAdmin })
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // News and Gallery permanently removed
-  const navLinks = [
-    { label: t.nav.home, href: '#home' },
-    { label: t.nav.about, href: '#about' },
-    { label: t.nav.journey, href: '#journey' },
-    { label: t.nav.ministerial, href: '#ministerial' },
-    { label: t.nav.ghansawangi, href: '#ghansawangi' },
-    { label: t.nav.work, href: '#work' },
-    { label: t.nav.activities, href: '#activities' },
-    { label: t.nav.connect, href: '#connect' },
-    { label: t.nav.contact, href: '#contact' },
-  ];
-
   return (
     <footer className="bg-[#17243A] text-white pt-12 sm:pt-16 pb-10 sm:pb-12 border-t border-[#0D192B]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

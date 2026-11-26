@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import type { Language } from './types';
 import { LoadingScreen } from './components/LoadingScreen';
 import { Header } from './components/Header';
@@ -22,7 +22,12 @@ export function App() {
     return 'en'; // Default to English as requested
   });
   const [isLoading, setIsLoading] = useState(true);
-  const [isAdminOpen, setIsAdminOpen] = useState(false);
+  const [isAdminOpen, setIsAdminOpen] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return new URLSearchParams(window.location.search).get('admin') === 'true';
+    }
+    return false;
+  });
 
   const handleLanguageChange = (newLang: Language) => {
     setLang(newLang);
@@ -30,13 +35,6 @@ export function App() {
       localStorage.setItem('rt_preferred_lang', newLang);
     } catch {}
   };
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('admin') === 'true') {
-      setIsAdminOpen(true);
-    }
-  }, []);
 
   return (
     <div className="min-h-screen bg-[#FFFFFF] text-[#17243A] flex flex-col font-sans selection:bg-[#C58B45]/20 selection:text-[#17243A] overflow-x-hidden w-full">

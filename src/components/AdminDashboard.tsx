@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import type { Language, PublicConnectSubmission } from '../types';
 import { developmentProjects as defaultProjects } from '../data/politicalData';
 import { API_URLS } from '../config/api';
@@ -38,35 +38,7 @@ export const AdminDashboard: React.FC<Props> = ({ isOpen, onClose, lang }) => {
   const [pwChangeStatus, setPwChangeStatus] = useState<{ success?: string; error?: string } | null>(null);
   const [isChangingPw, setIsChangingPw] = useState(false);
 
-  // Check existing session token on mount / open
-  useEffect(() => {
-    if (isOpen) {
-      const token = sessionStorage.getItem('admin_token');
-      if (token) {
-        verifyToken(token);
-      }
-    }
-  }, [isOpen]);
-
-  const verifyToken = async (token: string) => {
-    try {
-      const res = await fetch(API_URLS.adminVerify, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      if (res.ok) {
-        setIsAuthenticated(true);
-        loadSubmissions(token);
-      } else {
-        sessionStorage.removeItem('admin_token');
-        setIsAuthenticated(false);
-      }
-    } catch {
-      sessionStorage.removeItem('admin_token');
-      setIsAuthenticated(false);
-    }
-  };
-
-  const loadSubmissions = async (token: string) => {
+  const loadSubmissions = useCallback(async (token: string) => {
     try {
       const res = await fetch(API_URLS.submissions, {
         headers: { Authorization: `Bearer ${token}` }
@@ -80,7 +52,40 @@ export const AdminDashboard: React.FC<Props> = ({ isOpen, onClose, lang }) => {
     } catch {
       setSubmissions([]);
     }
-  };
+  }, []);
+
+  // Check existing session token on mount / open
+  useEffect(() => {
+    if (!isOpen) return;
+    const token = sessionStorage.getItem('admin_token');
+    if (!token) return;
+
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(API_URLS.adminVerify, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (cancelled) return;
+        if (res.ok) {
+          setIsAuthenticated(true);
+          loadSubmissions(token);
+        } else {
+          sessionStorage.removeItem('admin_token');
+          setIsAuthenticated(false);
+        }
+      } catch {
+        if (!cancelled) {
+          sessionStorage.removeItem('admin_token');
+          setIsAuthenticated(false);
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, loadSubmissions]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -104,7 +109,7 @@ export const AdminDashboard: React.FC<Props> = ({ isOpen, onClose, lang }) => {
         const errData = await res.json().catch(() => ({}));
         setLoginError(errData.error || 'Invalid credentials');
       }
-    } catch (err) {
+    } catch {
       setLoginError(
         lang === 'mr'
           ? 'सुरक्षित प्रमाणीकरण सर्व्हरशी संपर्क होऊ शकला नाही. (Express Backend API offline)'

@@ -9,6 +9,17 @@ interface Props {
   onOpenAdmin: () => void;
 }
 
+const NAV_SECTION_IDS = [
+  'home',
+  'about',
+  'journey',
+  'ministerial',
+  'ghansawangi',
+  'work',
+  'connect',
+  'contact',
+] as const;
+
 export const Header: React.FC<Props> = ({ lang, onLanguageChange, onOpenAdmin }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -33,13 +44,13 @@ export const Header: React.FC<Props> = ({ lang, onLanguageChange, onOpenAdmin })
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
 
-      const sections = navItems.map(item => document.getElementById(item.id));
+      const sections = NAV_SECTION_IDS.map(id => document.getElementById(id));
       const scrollPos = window.scrollY + 180;
 
       for (let i = sections.length - 1; i >= 0; i--) {
         const sec = sections[i];
         if (sec && sec.offsetTop <= scrollPos) {
-          setActiveSection(navItems[i].id);
+          setActiveSection(NAV_SECTION_IDS[i]);
           break;
         }
       }
@@ -47,7 +58,7 @@ export const Header: React.FC<Props> = ({ lang, onLanguageChange, onOpenAdmin })
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [navItems]);
+  }, []);
 
   const scrollTo = (href: string) => {
     setMobileMenuOpen(false);
@@ -66,11 +77,10 @@ export const Header: React.FC<Props> = ({ lang, onLanguageChange, onOpenAdmin })
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-200 ${
-          isScrolled
+        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-200 ${isScrolled
             ? 'bg-[#FFFFFF]/98 backdrop-blur-md border-b border-[#E7EAF0] shadow-sm py-2'
             : 'bg-[#FFFFFF] border-b border-[#E7EAF0]/80 py-2.5 sm:py-3.5'
-        }`}
+          }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
@@ -107,11 +117,10 @@ export const Header: React.FC<Props> = ({ lang, onLanguageChange, onOpenAdmin })
                 <button
                   key={item.id}
                   onClick={() => scrollTo(item.href)}
-                  className={`px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 relative min-h-[38px] flex items-center ${
-                    activeSection === item.id
+                  className={`px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 relative min-h-[38px] flex items-center ${activeSection === item.id
                       ? 'text-[#17243A] font-semibold bg-[#F7F8FA]'
                       : 'text-[#667085] hover:text-[#17243A] hover:bg-[#F7F8FA]/60'
-                  }`}
+                    }`}
                 >
                   {item.label}
                   {activeSection === item.id && (
@@ -155,9 +164,8 @@ export const Header: React.FC<Props> = ({ lang, onLanguageChange, onOpenAdmin })
                             onLanguageChange(l.code);
                             setLangDropdownOpen(false);
                           }}
-                          className={`w-full px-3 py-2 text-left text-xs flex items-center justify-between hover:bg-[#F7F8FA] transition-colors min-h-[36px] ${
-                            lang === l.code ? 'font-bold text-[#17243A] bg-[#FAF5EE]' : 'text-[#667085]'
-                          }`}
+                          className={`w-full px-3 py-2 text-left text-xs flex items-center justify-between hover:bg-[#F7F8FA] transition-colors min-h-[36px] ${lang === l.code ? 'font-bold text-[#17243A] bg-[#FAF5EE]' : 'text-[#667085]'
+                            }`}
                         >
                           <span>{l.native}</span>
                           <span className="text-[10px] text-[#667085]/80">{l.label}</span>
@@ -230,11 +238,10 @@ export const Header: React.FC<Props> = ({ lang, onLanguageChange, onOpenAdmin })
                     <button
                       key={l.code}
                       onClick={() => onLanguageChange(l.code)}
-                      className={`py-2 px-2 rounded-lg text-xs font-semibold border text-center transition-all min-h-[40px] flex items-center justify-center ${
-                        lang === l.code
+                      className={`py-2 px-2 rounded-lg text-xs font-semibold border text-center transition-all min-h-[40px] flex items-center justify-center ${lang === l.code
                           ? 'border-[#17243A] bg-[#17243A] text-white'
                           : 'border-[#E7EAF0] bg-white text-[#667085] hover:border-[#17243A]/40'
-                      }`}
+                        }`}
                     >
                       {l.native}
                     </button>
@@ -248,11 +255,10 @@ export const Header: React.FC<Props> = ({ lang, onLanguageChange, onOpenAdmin })
                   <button
                     key={item.id}
                     onClick={() => scrollTo(item.href)}
-                    className={`flex items-center justify-between px-3.5 py-3 rounded-xl text-left text-sm font-semibold transition-colors min-h-[44px] ${
-                      activeSection === item.id
+                    className={`flex items-center justify-between px-3.5 py-3 rounded-xl text-left text-sm font-semibold transition-colors min-h-[44px] ${activeSection === item.id
                         ? 'bg-[#17243A] text-white'
                         : 'text-[#17243A] hover:bg-[#F7F8FA] active:bg-[#E7EAF0]'
-                    }`}
+                      }`}
                   >
                     <span>{item.label}</span>
                     {activeSection === item.id && (

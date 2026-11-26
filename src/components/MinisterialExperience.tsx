@@ -3,14 +3,14 @@ import type { Language } from '../types';
 import { translations } from '../data/translations';
 import { portfolios } from '../data/politicalData';
 import { motion } from 'framer-motion';
-import { 
-  Activity, 
-  GraduationCap, 
-  HeartPulse, 
-  Droplet, 
-  Zap, 
-  Leaf, 
-  Building2, 
+import {
+  Activity,
+  GraduationCap,
+  HeartPulse,
+  Droplet,
+  Zap,
+  Leaf,
+  Building2,
   CheckCircle,
   Briefcase
 } from 'lucide-react';
@@ -49,7 +49,7 @@ export const MinisterialExperience: React.FC<Props> = ({ lang }) => {
   return (
     <section id="ministerial" className="py-12 sm:py-16 lg:py-24 bg-[#F7F8FA] border-b border-[#E7EAF0]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         {/* Section Header */}
         <div className="max-w-3xl mb-8 sm:mb-12">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#E7EAF0] text-[#A66E2E] text-xs font-semibold mb-3">
@@ -74,13 +74,13 @@ export const MinisterialExperience: React.FC<Props> = ({ lang }) => {
           className="mb-8 sm:mb-12 rounded-2xl text-white p-5 sm:p-8 lg:p-9 shadow-elevated relative overflow-hidden group min-h-[220px]"
         >
           {/* Background Image 1 */}
-          <div 
+          <div
             className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
             style={{ backgroundImage: `url(${import.meta.env.BASE_URL}images/ministerial-health.webp)` }}
           />
           {/* Deep professional overlay for clean contrast and readability */}
           <div className="absolute inset-0 bg-gradient-to-r from-[#17243A]/95 via-[#17243A]/90 to-[#17243A]/75 group-hover:from-[#17243A]/95 transition-colors" />
-          
+
           <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start lg:items-center">
             <div className="lg:col-span-8 space-y-2.5 sm:space-y-3">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#C58B45]/20 border border-[#C58B45]/40 text-[#C58B45] text-[11px] sm:text-xs font-semibold uppercase tracking-wider font-mono">
@@ -124,14 +124,13 @@ export const MinisterialExperience: React.FC<Props> = ({ lang }) => {
                 viewport={{ once: true, margin: "-30px" }}
                 transition={{ duration: 0.4, delay: idx * 0.05, ease: [0.22, 1, 0.36, 1] }}
                 whileHover={{ y: -3, transition: { duration: 0.2 } }}
-                className={`rounded-2xl border border-[#E7EAF0] p-5 sm:p-6 shadow-sm hover:shadow-card transition-all flex flex-col justify-between relative overflow-hidden group min-h-[380px] ${
-                  bgImage ? 'text-white' : 'bg-white text-[#17243A]'
-                }`}
+                className={`rounded-2xl border border-[#E7EAF0] p-5 sm:p-6 shadow-sm hover:shadow-card transition-all flex flex-col justify-between relative overflow-hidden group min-h-[380px] ${bgImage ? 'text-white' : 'bg-white text-[#17243A]'
+                  }`}
               >
                 {/* Background Imagery if available */}
                 {bgImage && (
                   <>
-                    <div 
+                    <div
                       className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
                       style={{ backgroundImage: `url(${bgImage})` }}
                     />
@@ -141,25 +140,22 @@ export const MinisterialExperience: React.FC<Props> = ({ lang }) => {
 
                 <div className="relative z-10">
                   {/* Top Bar: Icon & Tenure */}
-                  <div className={`flex items-start justify-between gap-3 mb-3.5 pb-3 border-b ${
-                    bgImage ? 'border-white/15' : 'border-[#F1F3F6]'
-                  }`}>
+                  <div className={`flex items-start justify-between gap-3 mb-3.5 pb-3 border-b ${bgImage ? 'border-white/15' : 'border-[#F1F3F6]'
+                    }`}>
                     <div className="w-10 h-10 rounded-xl bg-[#FAF5EE] border border-[#EAD7BE] flex items-center justify-center text-[#C58B45] shrink-0 shadow-sm">
                       <IconComponent className="w-5 h-5" />
                     </div>
-                    <span className={`px-2.5 py-1 rounded-md text-[10px] sm:text-[11px] font-mono font-semibold ${
-                      bgImage 
-                        ? 'bg-white/10 text-slate-200 border border-white/15' 
+                    <span className={`px-2.5 py-1 rounded-md text-[10px] sm:text-[11px] font-mono font-semibold ${bgImage
+                        ? 'bg-white/10 text-slate-200 border border-white/15'
                         : 'bg-[#F7F8FA] border border-[#E7EAF0] text-[#17243A]'
-                    }`}>
+                      }`}>
                       {portfolio.tenure}
                     </span>
                   </div>
 
                   {/* Department Name */}
-                  <h3 className={`text-base sm:text-lg font-bold mb-1 leading-snug ${
-                    bgImage ? 'text-white' : 'text-[#17243A]'
-                  }`}>
+                  <h3 className={`text-base sm:text-lg font-bold mb-1 leading-snug ${bgImage ? 'text-white' : 'text-[#17243A]'
+                    }`}>
                     {portfolio.department[lang]}
                   </h3>
 
@@ -169,25 +165,21 @@ export const MinisterialExperience: React.FC<Props> = ({ lang }) => {
                   </p>
 
                   {/* Narrative Description */}
-                  <p className={`text-xs sm:text-sm leading-relaxed mb-4 ${
-                    bgImage ? 'text-slate-200' : 'text-[#667085]'
-                  }`}>
+                  <p className={`text-xs sm:text-sm leading-relaxed mb-4 ${bgImage ? 'text-slate-200' : 'text-[#667085]'
+                    }`}>
                     {portfolio.description[lang]}
                   </p>
                 </div>
 
                 {/* Key Decisions */}
-                <div className={`relative z-10 pt-3 border-t space-y-1.5 ${
-                  bgImage ? 'border-white/15' : 'border-[#F1F3F6]'
-                }`}>
-                  <span className={`text-[10px] font-bold uppercase tracking-wider ${
-                    bgImage ? 'text-[#C58B45]' : 'text-[#667085]'
+                <div className={`relative z-10 pt-3 border-t space-y-1.5 ${bgImage ? 'border-white/15' : 'border-[#F1F3F6]'
                   }`}>
+                  <span className={`text-[10px] font-bold uppercase tracking-wider ${bgImage ? 'text-[#C58B45]' : 'text-[#667085]'
+                    }`}>
                     {lang === 'mr' ? 'प्रमुख धोरणे व निर्णय:' : 'Key Policies & Initiatives:'}
                   </span>
-                  <ul className={`space-y-1 text-xs ${
-                    bgImage ? 'text-slate-100' : 'text-[#17243A]/90'
-                  }`}>
+                  <ul className={`space-y-1 text-xs ${bgImage ? 'text-slate-100' : 'text-[#17243A]/90'
+                    }`}>
                     {portfolio.keyInitiatives[lang].map((init, i) => (
                       <li key={i} className="flex items-start gap-1.5">
                         <CheckCircle className="w-3.5 h-3.5 text-[#C58B45] shrink-0 mt-0.5" />

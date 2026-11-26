@@ -7,6 +7,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import dotenv from 'dotenv';
 import mongoose from 'mongoose';
+import crypto from 'crypto';
 
 dotenv.config();
 
@@ -14,12 +15,26 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+app.set('trust proxy', 1);
+
 const PORT = process.env.PORT || 3001;
-const JWT_SECRET = process.env.JWT_SECRET || 'fallback_secret_for_dev_tope_2026';
+const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+const MONGODB_URI = process.env.MONGODB_URI;
 const MAX_LOGIN_ATTEMPTS = parseInt(process.env.LOGIN_MAX_ATTEMPTS || '5', 10);
 const LOGIN_WINDOW_MS = (parseInt(process.env.LOGIN_WINDOW_MINUTES || '15', 10)) * 60 * 1000;
-const MONGODB_URI = process.env.MONGODB_URI;
-const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+
+if (IS_PRODUCTION) {
+  if (!process.env.JWT_SECRET || !process.env.JWT_SECRET.trim()) {
+    console.error('[CRITICAL] JWT_SECRET environment variable is required in production.');
+    process.exit(1);
+  }
+  if (!MONGODB_URI || !MONGODB_URI.trim()) {
+    console.error('[CRITICAL] MONGODB_URI environment variable is required in production.');
+    process.exit(1);
+  }
+}
+
+const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(32).toString('hex');
 
 // Ensure server data directory exists for backup/migration purposes
 const dataDir = path.resolve(__dirname, '..', 'data');
@@ -55,7 +70,7 @@ const AdminAuthModel = mongoose.model('AdminAuth', adminAuthSchema);
 
 let isDbConnected = false;
 
-// Connect to MongoDB Atlas (or fail clearly in production)
+// Connect to MongoDB Atlas (fail safely in production if connection fails)
 async function connectDatabase() {
   if (MONGODB_URI) {
     try {
@@ -65,15 +80,17 @@ async function connectDatabase() {
       isDbConnected = true;
       console.log('[DATABASE] Successfully connected to MongoDB Atlas.');
       await migrateDataToMongo();
-    } catch (err) {
-      console.error('[DATABASE ERROR] Failed connecting to MongoDB Atlas:', err.message);
+    } catch {
+      console.error('[DATABASE ERROR] Failed connecting to MongoDB Atlas.');
       if (IS_PRODUCTION) {
-        console.error('[CRITICAL] Running in production without a valid database connection is not permitted.');
+        console.error('[CRITICAL] Exiting because a valid MongoDB Atlas connection is required in production.');
+        process.exit(1);
       }
     }
   } else {
     if (IS_PRODUCTION) {
       console.error('[CRITICAL] MONGODB_URI is required in production environment.');
+      process.exit(1);
     } else {
       console.log('[DATABASE] No MONGODB_URI provided. Running in local JSON development mode.');
     }
@@ -165,10 +182,12 @@ async function initLocalAuth() {
     console.log('[SECURITY] Initial local admin password hash created securely with bcrypt (12 rounds).');
   }
 }
-if (!fs.existsSync(submissionsFile)) {
-  fs.writeFileSync(submissionsFile, JSON.stringify([], null, 2));
+if (!IS_PRODUCTION) {
+  if (!fs.existsSync(submissionsFile)) {
+    fs.writeFileSync(submissionsFile, JSON.stringify([], null, 2));
+  }
+  await initLocalAuth();
 }
-await initLocalAuth();
 await connectDatabase();
 
 // --- DATA ACCESS HELPERS (MongoDB with strict error on production failure) ---
@@ -239,7 +258,7 @@ async function getAdminPasswordHash() {
   try {
     const content = JSON.parse(fs.readFileSync(authFile, 'utf-8'));
     return content.passwordHash;
-  } catch (e) {
+  } catch {
     return null;
   }
 }
@@ -288,7 +307,7 @@ function verifyAdminToken(req, res, next) {
     const decoded = jwt.verify(token, JWT_SECRET);
     req.admin = decoded;
     next();
-  } catch (err) {
+  } catch {
     return res.status(401).json({ error: 'Unauthorized: Session expired or invalid' });
   }
 }
@@ -552,6 +571,7 @@ app.post('/api/admin/logout', verifyAdminToken, (req, res) => {
 // --- STATIC ASSET SERVING FOR PRODUCTION (UNIFIED RENDER SERVICE) ---
 const distPath = path.resolve(__dirname, '..', 'dist');
 if (fs.existsSync(distPath)) {
+  app.use('/Rajesh-Tope', express.static(distPath));
   app.use(express.static(distPath));
   // Client-side SPA routing fallback: send index.html for non-API routes (Express 5 compatible)
   app.use((req, res, next) => {

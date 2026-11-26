@@ -93,6 +93,7 @@ export const PublicConnect: React.FC<Props> = ({ lang }) => {
     if (!validate()) return;
 
     setSubmitting(true);
+    let didSucceed = false;
 
     try {
       const response = await fetch(API_URLS.submissions, {
@@ -109,43 +110,73 @@ export const PublicConnect: React.FC<Props> = ({ lang }) => {
 
       if (response.ok) {
         const data = await response.json();
-        setSubmittedCode(data.refNo);
+        if (data?.refNo) {
+          setSubmittedCode(data.refNo);
+          didSucceed = true;
+        } else {
+          setServerError(
+            lang === 'mr'
+              ? 'निवेदन जतन झाल्याची पुष्टी मिळाली नाही. कृपया पुन्हा प्रयत्न करा.'
+              : lang === 'hi'
+                ? 'आवेदन सहेजे जाने की पुष्टि नहीं हो सकी। कृपया पुनः प्रयास करें।'
+                : 'Could not confirm that your representation was saved. Please try again.'
+          );
+        }
       } else {
         const errData = await response.json().catch(() => ({}));
-        throw new Error(errData.error || 'Server submission failed');
+        setServerError(
+          errData.error ||
+            (lang === 'mr'
+              ? 'निवेदन सबमिट करताना त्रुटी आली. कृपया पुन्हा प्रयत्न करा.'
+              : lang === 'hi'
+                ? 'आवेदन जमा करते समय त्रुटि हुई। कृपया पुनः प्रयास करें।'
+                : 'Unable to submit your representation. Please check your details and try again.')
+        );
       }
-    } catch (err: any) {
-      // Graceful fallback to client persistence if API server is not running
-      console.warn('API error, saving submission locally:', err.message);
-      const fallbackRef = `RT-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`;
+    } catch {
+      if (import.meta.env.PROD) {
+        setServerError(
+          lang === 'mr'
+            ? 'सर्व्हरशी संपर्क होऊ शकला नाही. कृपया थोड्या वेळाने पुन्हा प्रयत्न करा.'
+            : lang === 'hi'
+              ? 'सर्वर से संपर्क नहीं हो सका। कृपया कुछ समय बाद पुनः प्रयास करें।'
+              : 'Unable to reach the submission server right now. Please try again shortly.'
+        );
+      } else {
+        // Local development fallback when backend API server is not running
+        const fallbackRef = `RT-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`;
 
-      try {
-        const localSub = {
-          id: `sub-${Date.now()}`,
-          refNo: fallbackRef,
-          fullName: formData.fullName.trim(),
-          mobile: formData.mobile.replace(/\D/g, ''),
-          village: formData.village.trim(),
-          subject: formData.subject.trim(),
-          message: formData.message.trim(),
-          date: new Date().toISOString().split('T')[0],
-          status: 'New'
-        };
-        const existing = JSON.parse(localStorage.getItem('rajesh_tope_submissions') || '[]');
-        localStorage.setItem('rajesh_tope_submissions', JSON.stringify([localSub, ...existing]));
-      } catch (storageErr) { }
+        try {
+          const localSub = {
+            id: `sub-${Date.now()}`,
+            refNo: fallbackRef,
+            fullName: formData.fullName.trim(),
+            mobile: formData.mobile.replace(/\D/g, ''),
+            village: formData.village.trim(),
+            subject: formData.subject.trim(),
+            message: formData.message.trim(),
+            date: new Date().toISOString().split('T')[0],
+            status: 'New'
+          };
+          const existing = JSON.parse(localStorage.getItem('rajesh_tope_submissions') || '[]');
+          localStorage.setItem('rajesh_tope_submissions', JSON.stringify([localSub, ...existing]));
+        } catch { }
 
-      setSubmittedCode(fallbackRef);
+        setSubmittedCode(fallbackRef);
+        didSucceed = true;
+      }
     } finally {
       setSubmitting(false);
-      try {
-        confetti({
-          particleCount: 50,
-          spread: 70,
-          origin: { y: 0.7 },
-          colors: ['#17243A', '#C58B45', '#EAD7BE']
-        });
-      } catch (e) { }
+      if (didSucceed) {
+        try {
+          confetti({
+            particleCount: 50,
+            spread: 70,
+            origin: { y: 0.7 },
+            colors: ['#17243A', '#C58B45', '#EAD7BE']
+          });
+        } catch { }
+      }
     }
   };
 

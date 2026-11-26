@@ -2,7 +2,7 @@ import React from 'react';
 import type { Language } from '../types';
 import { translations } from '../data/translations';
 import { motion } from 'framer-motion';
-import { ArrowDown, ArrowUpRight, Compass, ShieldCheck } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Compass } from 'lucide-react';
 import { AnimatedCounter } from './AnimatedCounter';
 
 interface Props {

@@ -34,7 +34,7 @@ async function takeScreenshot(vp) {
 
   return new Promise((resolve) => {
     const proc = spawn(chromePath, args);
-    proc.on('close', (code) => {
+    proc.on('close', () => {
       if (fs.existsSync(outputPath)) {
         const stats = fs.statSync(outputPath);
         console.log(`[PASS] ${vp.name} (${vp.width}x${vp.height}) => ${stats.size} bytes`);
