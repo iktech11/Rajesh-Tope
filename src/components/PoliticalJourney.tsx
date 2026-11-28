@@ -3,7 +3,7 @@ import type { Language } from '../types';
 import { translations } from '../data/translations';
 import { milestones } from '../data/politicalData';
 import { motion } from 'framer-motion';
-import { Award, CheckCircle2, Info } from 'lucide-react';
+import { Award, CheckCircle2, Info, ExternalLink } from 'lucide-react';
 
 interface Props {
   lang: Language;
@@ -144,6 +144,28 @@ export const PoliticalJourney: React.FC<Props> = ({ lang }) => {
               </motion.div>
             </motion.div>
           ))}
+        </div>
+
+        {/* Wikipedia Info Reference Link */}
+        <div className="mt-8 sm:mt-10 flex justify-center">
+          <a
+            href="https://en.wikipedia.org/wiki/Rajesh_Tope"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-3 px-4 py-2.5 rounded-xl bg-[#F7F8FA] hover:bg-[#FAF5EE] border border-[#E7EAF0] hover:border-[#EAD7BE] text-xs sm:text-sm font-semibold text-[#17243A] transition-all shadow-sm group"
+          >
+            <span className="w-7 h-7 rounded-lg bg-white border border-[#E7EAF0] flex items-center justify-center text-[#17243A] font-serif font-bold text-sm shadow-xs shrink-0" aria-hidden="true">
+              W
+            </span>
+            <span>
+              {lang === 'mr'
+                ? 'विकिपीडिया माहिती: राजेश टोपे'
+                : lang === 'hi'
+                  ? 'विकिपीडिया जानकारी: राजेश टोपे'
+                  : 'Wikipedia Info: Rajesh Tope'}
+            </span>
+            <ExternalLink className="w-3.5 h-3.5 text-[#C58B45] group-hover:translate-x-0.5 transition-transform shrink-0" />
+          </a>
         </div>
 
       </div>
