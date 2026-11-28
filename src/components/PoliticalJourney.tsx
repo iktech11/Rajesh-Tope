@@ -158,13 +158,13 @@ export const PoliticalJourney: React.FC<Props> = ({ lang }) => {
             <span className="w-7 h-7 rounded-lg bg-white border border-[#E7EAF0] flex items-center justify-center text-[#17243A] font-serif font-bold text-sm shadow-xs shrink-0" aria-hidden="true">
               W
             </span>
-            <span>
+            <ShiningText variant="royal">
               {lang === 'mr'
                 ? 'विकिपीडिया माहिती: राजेश टोपे'
                 : lang === 'hi'
                   ? 'विकिपीडिया जानकारी: राजेश टोपे'
                   : 'Wikipedia Info: Rajesh Tope'}
-            </span>
+            </ShiningText>
             <ExternalLink className="w-3.5 h-3.5 text-[#C58B45] group-hover:translate-x-0.5 transition-transform shrink-0" />
           </a>
         </div>

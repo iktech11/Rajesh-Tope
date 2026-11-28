@@ -102,8 +102,10 @@ export const ContactSection: React.FC<Props> = ({ lang }) => {
                   </span>
                 </div>
 
-                <h3 className="text-sm sm:text-base font-bold text-[#17243A] mb-2 leading-snug">
-                  {office.title}
+                <h3 className="text-sm sm:text-base font-bold mb-2 leading-snug">
+                  <ShiningText variant={(['royal', 'emerald', 'indigo'] as const)[idx % 3]}>
+                    {office.title}
+                  </ShiningText>
                 </h3>
 
                 <p className="text-xs text-[#667085] leading-relaxed mb-4">
@@ -132,8 +134,10 @@ export const ContactSection: React.FC<Props> = ({ lang }) => {
           
           {/* Working Hours & Direct Gmail Action */}
           <div className="lg:col-span-6 space-y-4">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[#667085]">
-              {lang === 'mr' ? 'कार्यालयीन कार्यप्रणाली व संपर्क' : 'Administrative Hours & Communication'}
+            <h4 className="text-xs font-bold uppercase tracking-wider">
+              <ShiningText variant="teal">
+                {lang === 'mr' ? 'कार्यालयीन कार्यप्रणाली व संपर्क' : 'Administrative Hours & Communication'}
+              </ShiningText>
             </h4>
             
             <div className="flex items-start gap-3">
@@ -169,8 +173,8 @@ export const ContactSection: React.FC<Props> = ({ lang }) => {
 
           {/* Official Social Media Profiles (Facebook & Instagram in official colors, X & YouTube removed) */}
           <div className="lg:col-span-6 border-t lg:border-t-0 lg:border-l border-[#E7EAF0] lg:pl-8 pt-5 lg:pt-0">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[#667085] mb-3 sm:mb-4">
-              {t.contact.socialHeading}
+            <h4 className="text-xs font-bold uppercase tracking-wider mb-3 sm:mb-4">
+              <ShiningText variant="violet">{t.contact.socialHeading}</ShiningText>
             </h4>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -184,10 +188,12 @@ export const ContactSection: React.FC<Props> = ({ lang }) => {
                 <div className="flex items-center gap-3">
                   <FacebookColorIcon />
                   <div>
-                    <div className="text-xs sm:text-sm font-bold text-[#17243A] group-hover:text-[#1877F2] transition-colors leading-tight">
-                      Rajesh Tope
+                    <div className="text-xs sm:text-sm font-bold leading-tight">
+                      <ShiningText variant="indigo">Rajesh Tope</ShiningText>
                     </div>
-                    <div className="text-[10px] text-[#667085]">Facebook Profile</div>
+                    <div className="text-[10px]">
+                      <ShiningText variant="royal">Facebook Profile</ShiningText>
+                    </div>
                   </div>
                 </div>
                 <ExternalLink className="w-4 h-4 text-[#667085] group-hover:text-[#1877F2] transition-colors" />
@@ -203,10 +209,12 @@ export const ContactSection: React.FC<Props> = ({ lang }) => {
                 <div className="flex items-center gap-3">
                   <InstagramColorIcon />
                   <div>
-                    <div className="text-xs sm:text-sm font-bold text-[#17243A] group-hover:text-[#d6249f] transition-colors leading-tight">
-                      165rajesh
+                    <div className="text-xs sm:text-sm font-bold leading-tight">
+                      <ShiningText variant="crimson">165rajesh</ShiningText>
                     </div>
-                    <div className="text-[10px] text-[#667085]">Instagram Profile</div>
+                    <div className="text-[10px]">
+                      <ShiningText variant="violet">Instagram Profile</ShiningText>
+                    </div>
                   </div>
                 </div>
                 <ExternalLink className="w-4 h-4 text-[#667085] group-hover:text-[#d6249f] transition-colors" />

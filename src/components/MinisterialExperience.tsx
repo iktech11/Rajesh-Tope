@@ -84,27 +84,29 @@ export const MinisterialExperience: React.FC<Props> = ({ lang }) => {
 
           <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start lg:items-center">
             <div className="lg:col-span-8 space-y-2.5 sm:space-y-3">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#C58B45]/20 border border-[#C58B45]/40 text-[#C58B45] text-[11px] sm:text-xs font-semibold uppercase tracking-wider font-mono">
-                {t.ministerial.healthHighlight}
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#C58B45]/20 border border-[#C58B45]/40 text-[11px] sm:text-xs font-semibold uppercase tracking-wider font-mono">
+                <ShiningText variant="footer">{t.ministerial.healthHighlight}</ShiningText>
               </div>
-              <h3 className="text-lg sm:text-xl lg:text-2xl font-bold tracking-tight text-white leading-snug">
-                {lang === 'mr' ? 'सार्वजनिक आरोग्य व कुटुंब कल्याण मंत्रालय (महाराष्ट्र शासन)' : 'Department of Public Health & Family Welfare, Govt. of Maharashtra'}
+              <h3 className="text-lg sm:text-xl lg:text-2xl font-bold tracking-tight leading-snug">
+                <ShiningText variant="footer">
+                  {lang === 'mr' ? 'सार्वजनिक आरोग्य व कुटुंब कल्याण मंत्रालय (महाराष्ट्र शासन)' : 'Department of Public Health & Family Welfare, Govt. of Maharashtra'}
+                </ShiningText>
               </h3>
-              <p className="text-xs sm:text-sm lg:text-base text-slate-200 leading-relaxed max-w-2xl font-normal">
-                {t.ministerial.healthDesc}
+              <p className="text-xs sm:text-sm lg:text-base leading-relaxed max-w-2xl font-normal">
+                <ShiningText variant="footer">{t.ministerial.healthDesc}</ShiningText>
               </p>
             </div>
 
             <div className="lg:col-span-4 flex flex-col justify-center items-start lg:items-end w-full">
               <div className="bg-[#17243A]/70 backdrop-blur-md rounded-xl p-3.5 sm:p-4 border border-white/20 w-full sm:w-auto shadow-sm">
-                <div className="text-[10px] sm:text-xs uppercase tracking-wider text-[#C58B45] font-mono font-bold mb-0.5">
-                  Tenure / कार्यकाळ
+                <div className="text-[10px] sm:text-xs uppercase tracking-wider font-mono font-bold mb-0.5">
+                  <ShiningText variant="footer">Tenure / कार्यकाळ</ShiningText>
                 </div>
-                <div className="text-base sm:text-lg font-bold text-white">
-                  2019 – 2022
+                <div className="text-base sm:text-lg font-bold">
+                  <ShiningText variant="footer">2019 – 2022</ShiningText>
                 </div>
-                <div className="text-[11px] text-slate-200 mt-0.5">
-                  Cabinet Minister Rank
+                <div className="text-[11px] mt-0.5">
+                  <ShiningText variant="footer">Cabinet Minister Rank</ShiningText>
                 </div>
               </div>
             </div>
@@ -160,8 +162,12 @@ export const MinisterialExperience: React.FC<Props> = ({ lang }) => {
                 <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between">
                   <div>
                     {/* Department Name */}
-                    <h3 className="text-base sm:text-lg font-bold mb-1 leading-snug text-[#17243A]">
-                      {portfolio.department[lang]}
+                    <h3 className="text-base sm:text-lg font-bold mb-1 leading-snug">
+                      <ShiningText
+                        variant={(['amber', 'royal', 'crimson', 'teal', 'indigo', 'emerald', 'violet'] as const)[idx % 7]}
+                      >
+                        {portfolio.department[lang]}
+                      </ShiningText>
                     </h3>
 
                     {/* Designation */}

@@ -74,9 +74,9 @@ export const AboutMe: React.FC<Props> = ({ lang }) => {
           >
             <div className="bg-white rounded-2xl border border-[#E7EAF0] p-5 sm:p-7 shadow-sm transition-all duration-300 hover:shadow-md">
               <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-[#E7EAF0]">
-                <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#17243A] flex items-center gap-2">
+                <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-[#C58B45]" />
-                  <span>{t.about.quickFactsHeading}</span>
+                  <ShiningText variant="indigo">{t.about.quickFactsHeading}</ShiningText>
                 </h3>
                 <span className="text-[10px] text-[#A66E2E] bg-[#FAF5EE] px-2 py-0.5 rounded font-mono font-semibold">
                   Official Record
@@ -111,11 +111,11 @@ export const AboutMe: React.FC<Props> = ({ lang }) => {
             {/* Political Party / Association Box with Official Symbol */}
             <div className="bg-white rounded-2xl border border-[#E7EAF0] p-5 sm:p-6 shadow-sm transition-all duration-300 hover:shadow-md flex items-center justify-between gap-4">
               <div className="flex-1">
-                <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#667085]">
-                  {t.about.politicalBgLabel}
+                <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider">
+                  <ShiningText variant="teal">{t.about.politicalBgLabel}</ShiningText>
                 </span>
-                <div className="text-sm sm:text-base font-bold text-[#17243A] mt-0.5">
-                  {t.about.politicalBgVal}
+                <div className="text-sm sm:text-base font-bold mt-0.5">
+                  <ShiningText variant="emerald">{t.about.politicalBgVal}</ShiningText>
                 </div>
                 <p className="text-xs text-[#667085] mt-1 leading-relaxed">
                   {lang === 'mr' ? 'पुरोगामी विचार, सहकार चळवळ आणि शेतकरी सक्षमीकरणाचा पाया.' : 'Rooted in progressive cooperative philosophy and agrarian upliftment.'}
@@ -148,8 +148,10 @@ export const AboutMe: React.FC<Props> = ({ lang }) => {
                   <Compass className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base sm:text-lg font-bold text-[#17243A]">
-                    {lang === 'mr' ? 'जीवनप्रवास आणि सार्वजनिक कार्य' : lang === 'hi' ? 'जीवन यात्रा एवं जनसेवा' : 'Life Journey & Public Service'}
+                  <h3 className="text-base sm:text-lg font-bold">
+                    <ShiningText variant="amber">
+                      {lang === 'mr' ? 'जीवनप्रवास आणि सार्वजनिक कार्य' : lang === 'hi' ? 'जीवन यात्रा एवं जनसेवा' : 'Life Journey & Public Service'}
+                    </ShiningText>
                   </h3>
                   <p className="text-xs text-[#667085]">
                     {lang === 'mr' ? 'तथ्याधारित अधिकृत जीवनवृत्त' : 'Verified Factual Biographical Profile'}

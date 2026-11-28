@@ -44,9 +44,9 @@ export const GhansawangiConstituency: React.FC<Props> = ({ lang }) => {
             className="lg:col-span-7 space-y-4 sm:space-y-6"
           >
             <div className="bg-[#F7F8FA] rounded-2xl p-5 sm:p-7 border border-[#E7EAF0] shadow-sm">
-              <h3 className="text-base sm:text-lg font-bold text-[#17243A] mb-2.5 flex items-center gap-2">
+              <h3 className="text-base sm:text-lg font-bold mb-2.5 flex items-center gap-2">
                 <Building className="w-5 h-5 text-[#C58B45] shrink-0" />
-                <span>{t.ghansawangi.overviewTitle}</span>
+                <ShiningText variant="teal">{t.ghansawangi.overviewTitle}</ShiningText>
               </h3>
               <p className="text-xs sm:text-sm text-[#17243A]/85 leading-relaxed mb-4">
                 {t.ghansawangi.overviewText}

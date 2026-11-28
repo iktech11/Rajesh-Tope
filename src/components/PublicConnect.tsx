@@ -220,9 +220,11 @@ export const PublicConnect: React.FC<Props> = ({ lang }) => {
           {/* Left Column: Guidelines & Transparency Context */}
           <div className="lg:col-span-5 space-y-4 sm:space-y-6">
             <div className="bg-[#F7F8FA] rounded-2xl p-5 sm:p-7 border border-[#E7EAF0]">
-              <h3 className="text-sm sm:text-base font-bold text-[#17243A] mb-2.5 flex items-center gap-2">
+              <h3 className="text-sm sm:text-base font-bold mb-2.5 flex items-center gap-2">
                 <ShieldCheck className="w-5 h-5 text-[#C58B45] shrink-0" />
-                <span>{lang === 'mr' ? 'पारदर्शक नागरिक सहभाग' : lang === 'hi' ? 'पारदर्शी नागरिक सहभागिता' : 'Citizen Charter & Transparency'}</span>
+                <ShiningText variant="indigo">
+                  {lang === 'mr' ? 'पारदर्शक नागरिक सहभाग' : lang === 'hi' ? 'पारदर्शी नागरिक सहभागिता' : 'Citizen Charter & Transparency'}
+                </ShiningText>
               </h3>
               <p className="text-xs sm:text-sm text-[#667085] leading-relaxed mb-4">
                 {lang === 'mr'
@@ -250,11 +252,13 @@ export const PublicConnect: React.FC<Props> = ({ lang }) => {
 
             {/* Quick Contact Desk */}
             <div className="bg-white rounded-2xl p-5 sm:p-6 border border-[#E7EAF0] shadow-sm">
-              <div className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#667085] mb-1.5">
-                {lang === 'mr' ? 'थेट जनसंपर्क मदत केंद्र' : 'Liaison Desk Contact'}
+              <div className="text-[10px] sm:text-xs font-bold uppercase tracking-wider mb-1.5">
+                <ShiningText variant="amber">
+                  {lang === 'mr' ? 'थेट जनसंपर्क मदत केंद्र' : 'Liaison Desk Contact'}
+                </ShiningText>
               </div>
-              <div className="text-sm sm:text-base font-bold text-[#17243A]">
-                Office of Rajesh Tope
+              <div className="text-sm sm:text-base font-bold">
+                <ShiningText variant="royal">Office of Rajesh Tope</ShiningText>
               </div>
               <div className="text-xs text-[#667085] mt-1 space-y-0.5">
                 <div>Ghansawangi • Jalna • Mumbai Liaison</div>

@@ -171,8 +171,12 @@ export const DevelopmentWork: React.FC<Props> = ({ lang }) => {
                   </div>
 
                   {/* Title */}
-                  <h3 className="text-sm sm:text-base font-bold text-[#17243A] mb-2 group-hover:text-[#C58B45] transition-colors leading-snug line-clamp-2">
-                    {project.title[lang]}
+                  <h3 className="text-sm sm:text-base font-bold mb-2 leading-snug line-clamp-2">
+                    <ShiningText
+                      variant={(['teal', 'crimson', 'indigo', 'amber', 'emerald', 'royal', 'violet', 'amber'] as const)[idx % 8]}
+                    >
+                      {project.title[lang]}
+                    </ShiningText>
                   </h3>
 
                   {/* Description Excerpt */}
