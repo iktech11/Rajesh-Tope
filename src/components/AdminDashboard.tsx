@@ -30,6 +30,10 @@ export const AdminDashboard: React.FC<Props> = ({ isOpen, onClose, lang }) => {
   const [submissions, setSubmissions] = useState<PublicConnectSubmission[]>([]);
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [selectedSub, setSelectedSub] = useState<PublicConnectSubmission | null>(null);
+  const [notesDraft, setNotesDraft] = useState('');
+  const [isSavingUpdate, setIsSavingUpdate] = useState(false);
+  const [updateFeedback, setUpdateFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [loginNotice, setLoginNotice] = useState('');
 
   // Password Change state
   const [currentPassword, setCurrentPassword] = useState('');
@@ -104,6 +108,7 @@ export const AdminDashboard: React.FC<Props> = ({ isOpen, onClose, lang }) => {
         sessionStorage.setItem('admin_token', data.token);
         setIsAuthenticated(true);
         setPassword('');
+        setLoginNotice('');
         loadSubmissions(data.token);
       } else {
         const errData = await res.json().catch(() => ({}));
@@ -136,35 +141,68 @@ export const AdminDashboard: React.FC<Props> = ({ isOpen, onClose, lang }) => {
     setPassword('');
   };
 
-  const updateSubStatus = async (id: string, newStatus: any, notes?: string) => {
-    const token = sessionStorage.getItem('admin_token');
+  const selectSubmission = (sub: PublicConnectSubmission) => {
+    setSelectedSub(sub);
+    setNotesDraft(sub.adminNotes || '');
+    setUpdateFeedback(null);
+  };
 
-    // Optimistic UI update
-    const updated = submissions.map(s => {
-      if (s.id === id) {
-        return { ...s, status: newStatus, adminNotes: notes !== undefined ? notes : s.adminNotes };
-      }
-      return s;
-    });
-    setSubmissions(updated);
-    if (selectedSub && selectedSub.id === id) {
-      setSelectedSub({ ...selectedSub, status: newStatus, adminNotes: notes !== undefined ? notes : selectedSub.adminNotes });
+  const updateSubStatus = async (
+    id: string,
+    newStatus: PublicConnectSubmission['status'],
+    notes?: string,
+  ) => {
+    const token = sessionStorage.getItem('admin_token');
+    if (!token) {
+      setIsAuthenticated(false);
+      setLoginError('Session expired. Please log in again.');
+      return;
     }
 
-    // Server-side update
-    if (token) {
-      try {
-        await fetch(`${API_URLS.submissions}/${id}`, {
-          method: 'PATCH',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`
-          },
-          body: JSON.stringify({ status: newStatus, adminNotes: notes })
-        });
-      } catch (err) {
-        console.warn('Server status update failed:', err);
+    setIsSavingUpdate(true);
+    setUpdateFeedback(null);
+
+    try {
+      const res = await fetch(`${API_URLS.submissions}/${id}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ status: newStatus, adminNotes: notes })
+      });
+
+      if (res.status === 401) {
+        sessionStorage.removeItem('admin_token');
+        setIsAuthenticated(false);
+        setSelectedSub(null);
+        setLoginError('Session expired or invalidated. Please sign in again.');
+        return;
       }
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        setUpdateFeedback({ type: 'error', text: errData.error || 'Failed to update submission.' });
+        return;
+      }
+
+      const data = await res.json();
+      const savedSub: PublicConnectSubmission = data.submission || {
+        ...selectedSub!,
+        status: newStatus,
+        adminNotes: notes !== undefined ? notes : selectedSub?.adminNotes || '',
+      };
+
+      setSubmissions((prev) => prev.map((s) => (s.id === id ? savedSub : s)));
+      if (selectedSub && selectedSub.id === id) {
+        setSelectedSub(savedSub);
+        setNotesDraft(savedSub.adminNotes || '');
+      }
+      setUpdateFeedback({ type: 'success', text: 'Changes saved.' });
+    } catch {
+      setUpdateFeedback({ type: 'error', text: 'Unable to reach server while saving changes.' });
+    } finally {
+      setIsSavingUpdate(false);
     }
   };
 
@@ -200,10 +238,16 @@ export const AdminDashboard: React.FC<Props> = ({ isOpen, onClose, lang }) => {
       });
 
       if (res.ok) {
-        setPwChangeStatus({ success: 'Admin password updated securely in database.' });
+        sessionStorage.removeItem('admin_token');
         setCurrentPassword('');
         setNewPassword('');
         setConfirmPassword('');
+        setPwChangeStatus(null);
+        setSelectedSub(null);
+        setSubmissions([]);
+        setIsAuthenticated(false);
+        setActiveTab('submissions');
+        setLoginNotice('Password updated securely. All previous sessions were invalidated—please sign in with your new password.');
       } else {
         const errData = await res.json().catch(() => ({}));
         setPwChangeStatus({ error: errData.error || 'Failed to update password.' });
@@ -305,6 +349,12 @@ export const AdminDashboard: React.FC<Props> = ({ isOpen, onClose, lang }) => {
             </div>
 
             <form onSubmit={handleLogin} className="space-y-3.5 text-left">
+              {loginNotice && (
+                <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-700 flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  <span>{loginNotice}</span>
+                </div>
+              )}
               <div>
                 <label className="block text-xs font-semibold text-[#17243A] mb-1">
                   Administrator Password
@@ -421,7 +471,7 @@ export const AdminDashboard: React.FC<Props> = ({ isOpen, onClose, lang }) => {
                         .map(sub => (
                           <div
                             key={sub.id}
-                            onClick={() => setSelectedSub(sub)}
+                            onClick={() => selectSubmission(sub)}
                             className={`p-3.5 rounded-xl border text-xs cursor-pointer transition-all ${selectedSub?.id === sub.id
                                 ? 'border-[#17243A] bg-[#FAF5EE]/50 shadow-sm'
                                 : 'border-[#E7EAF0] bg-white hover:bg-[#F7F8FA]'
@@ -498,24 +548,58 @@ export const AdminDashboard: React.FC<Props> = ({ isOpen, onClose, lang }) => {
                           </div>
                         </div>
 
-                        {/* Status Update */}
-                        <div className="pt-2.5 border-t border-[#E7EAF0] space-y-1.5">
-                          <label className="text-xs font-bold text-[#17243A] block">
-                            Change Workflow Status:
-                          </label>
-                          <div className="grid grid-cols-3 gap-1.5">
-                            {(['New', 'Under Review', 'Action Taken'] as const).map(st => (
+                        {/* Status Update & Admin Notes */}
+                        <div className="pt-2.5 border-t border-[#E7EAF0] space-y-3">
+                          <div className="space-y-1.5">
+                            <label className="text-xs font-bold text-[#17243A] block">
+                              Change Workflow Status:
+                            </label>
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                              {(['New', 'Under Review', 'Action Taken', 'Closed'] as const).map(st => (
+                                <button
+                                  key={st}
+                                  type="button"
+                                  disabled={isSavingUpdate}
+                                  onClick={() => updateSubStatus(selectedSub.id, st, notesDraft)}
+                                  className={`py-1.5 px-2 rounded-lg text-[11px] font-bold border transition-colors disabled:opacity-50 ${selectedSub.status === st
+                                      ? 'bg-[#17243A] text-white border-[#17243A]'
+                                      : 'bg-white text-[#667085] border-[#E7EAF0] hover:text-[#17243A]'
+                                    }`}
+                                >
+                                  {st}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div className="space-y-1.5">
+                            <label className="text-xs font-bold text-[#17243A] block">
+                              Admin Notes:
+                            </label>
+                            <textarea
+                              rows={3}
+                              value={notesDraft}
+                              onChange={(e) => setNotesDraft(e.target.value)}
+                              placeholder="Add internal office / follow-up notes..."
+                              className="w-full p-2.5 rounded-xl border border-[#E7EAF0] bg-white text-xs text-[#17243A] focus:outline-none focus:border-[#17243A]"
+                            />
+                            <div className="flex items-center justify-between gap-2">
+                              {updateFeedback ? (
+                                <span className={`text-[11px] font-medium ${updateFeedback.type === 'success' ? 'text-emerald-700' : 'text-red-600'}`}>
+                                  {updateFeedback.text}
+                                </span>
+                              ) : (
+                                <span />
+                              )}
                               <button
-                                key={st}
-                                onClick={() => updateSubStatus(selectedSub.id, st)}
-                                className={`py-1.5 px-2 rounded-lg text-[11px] font-bold border transition-colors ${selectedSub.status === st
-                                    ? 'bg-[#17243A] text-white border-[#17243A]'
-                                    : 'bg-white text-[#667085] border-[#E7EAF0] hover:text-[#17243A]'
-                                  }`}
+                                type="button"
+                                disabled={isSavingUpdate}
+                                onClick={() => updateSubStatus(selectedSub.id, selectedSub.status, notesDraft)}
+                                className="px-3 py-1.5 rounded-lg bg-[#17243A] hover:bg-[#243B53] text-white text-[11px] font-bold transition-colors disabled:opacity-50"
                               >
-                                {st}
+                                {isSavingUpdate ? 'Saving...' : 'Save Notes'}
                               </button>
-                            ))}
+                            </div>
                           </div>
                         </div>
                       </div>

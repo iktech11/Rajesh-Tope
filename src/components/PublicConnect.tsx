@@ -88,6 +88,7 @@ export const PublicConnect: React.FC<Props> = ({ lang }) => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     setServerError(null);
 
     if (!validate()) return;

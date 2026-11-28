@@ -1,0 +1,21 @@
+# Supabase local & Edge Functions configuration
+# Custom admin JWT verification is enforced inside protected Edge Function handlers.
+# Public endpoints (health, submissions POST, admin-login) do not require a Supabase Auth JWT.
+
+[functions.health]
+verify_jwt = false
+
+[functions.submissions]
+verify_jwt = false
+
+[functions.admin-login]
+verify_jwt = false
+
+[functions.admin-verify]
+verify_jwt = false
+
+[functions.admin-change-password]
+verify_jwt = false
+
+[functions.admin-logout]
+verify_jwt = false
