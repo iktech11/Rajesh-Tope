@@ -16,6 +16,7 @@ import {
   Clock,
   AlertCircle
 } from 'lucide-react';
+import { ShiningText } from './ShiningText';
 
 interface Props {
   lang: Language;
@@ -200,12 +201,12 @@ export const PublicConnect: React.FC<Props> = ({ lang }) => {
 
         {/* Section Header */}
         <div className="max-w-3xl mb-8 sm:mb-12">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FAF5EE] border border-[#EAD7BE] text-[#A66E2E] text-xs font-semibold mb-3">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FAF5EE] border border-[#EAD7BE] text-xs font-semibold mb-3">
             <span className="w-1.5 h-1.5 rounded-full bg-[#C58B45]" />
-            <span>{t.connect.tag}</span>
+            <ShiningText variant="violet">{t.connect.tag}</ShiningText>
           </div>
-          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#17243A] tracking-tight">
-            {t.connect.heading}
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight">
+            <ShiningText variant="violet">{t.connect.heading}</ShiningText>
           </h2>
           <p className="text-xs sm:text-sm lg:text-base text-[#667085] mt-1.5">
             {t.connect.subheading}

@@ -4,6 +4,7 @@ import { translations } from '../data/translations';
 import { milestones } from '../data/politicalData';
 import { motion } from 'framer-motion';
 import { Award, CheckCircle2, Info, ExternalLink } from 'lucide-react';
+import { ShiningText } from './ShiningText';
 
 interface Props {
   lang: Language;
@@ -28,12 +29,12 @@ export const PoliticalJourney: React.FC<Props> = ({ lang }) => {
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 mb-8 sm:mb-12">
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FAF5EE] border border-[#EAD7BE] text-[#A66E2E] text-xs font-semibold mb-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FAF5EE] border border-[#EAD7BE] text-xs font-semibold mb-3">
               <span className="w-1.5 h-1.5 rounded-full bg-[#C58B45]" />
-              <span>{t.journey.tag}</span>
+              <ShiningText variant="indigo">{t.journey.tag}</ShiningText>
             </div>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#17243A] tracking-tight">
-              {t.journey.heading}
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight">
+              <ShiningText variant="indigo">{t.journey.heading}</ShiningText>
             </h2>
             <p className="text-xs sm:text-sm lg:text-base text-[#667085] mt-1.5 max-w-2xl">
               {t.journey.subheading}
@@ -121,8 +122,8 @@ export const PoliticalJourney: React.FC<Props> = ({ lang }) => {
                 </div>
 
                 {/* Milestone Title */}
-                <h3 className="text-base sm:text-lg lg:text-xl font-bold text-[#17243A] mb-2 leading-snug">
-                  {milestone.title[lang]}
+                <h3 className="text-base sm:text-lg lg:text-xl font-bold mb-2 leading-snug">
+                  <ShiningText variant="crimson">{milestone.title[lang]}</ShiningText>
                 </h3>
 
                 {/* Description */}

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import type { Language } from '../types';
 import { translations } from '../data/translations';
 import { ArrowUp, ShieldCheck, X, ExternalLink } from 'lucide-react';
+import { ShiningText } from './ShiningText';
 
 interface Props {
   lang: Language;
@@ -26,8 +27,8 @@ export const Footer: React.FC<Props> = ({ lang, onLanguageChange, onOpenAdmin })
           
           {/* Col: Language & Admin */}
           <div className="lg:col-span-8 space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[#C58B45] font-mono">
-              Language / भाषा
+            <h4 className="text-xs font-bold uppercase tracking-wider font-mono">
+              <ShiningText variant="footer">Language / भाषा</ShiningText>
             </h4>
             
             <div className="flex flex-wrap items-center gap-2">
@@ -95,9 +96,15 @@ export const Footer: React.FC<Props> = ({ lang, onLanguageChange, onOpenAdmin })
             href="https://imran-tech-portfolio.vercel.app/"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs text-slate-300 hover:text-[#C58B45] font-medium transition-colors group px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10"
+            className="inline-flex items-center gap-1.5 text-xs font-medium transition-colors group px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10"
           >
-            <span>Designed & Developed by <strong className="text-white group-hover:text-[#C58B45]">Imran Tech</strong></span>
+            <ShiningText variant="footer" className="font-semibold">
+              {lang === 'mr'
+                ? 'डिझाइन आणि विकास: इम्रान टेक'
+                : lang === 'hi'
+                  ? 'डिज़ाइन एवं विकास: इमरान टेक'
+                  : 'Designed & Developed by Imran Tech'}
+            </ShiningText>
             <ExternalLink className="w-3 h-3 text-[#C58B45] group-hover:translate-x-0.5 transition-transform" />
           </a>
         </div>

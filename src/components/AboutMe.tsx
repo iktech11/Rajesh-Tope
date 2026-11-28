@@ -3,6 +3,7 @@ import type { Language } from '../types';
 import { translations } from '../data/translations';
 import { motion } from 'framer-motion';
 import { User, Calendar, MapPin, GraduationCap, Award, Compass, HeartHandshake, ShieldCheck } from 'lucide-react';
+import { ShiningText } from './ShiningText';
 
 interface Props {
   lang: Language;
@@ -50,12 +51,12 @@ export const AboutMe: React.FC<Props> = ({ lang }) => {
         
         {/* Section Header */}
         <div className="max-w-3xl mb-8 sm:mb-12">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#E7EAF0] text-[#A66E2E] text-xs font-semibold mb-3">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#E7EAF0] text-xs font-semibold mb-3">
             <span className="w-1.5 h-1.5 rounded-full bg-[#C58B45]" />
-            <span>{t.about.tag}</span>
+            <ShiningText variant="royal">{t.about.tag}</ShiningText>
           </div>
-          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#17243A] tracking-tight">
-            {t.about.heading}
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight">
+            <ShiningText variant="royal">{t.about.heading}</ShiningText>
           </h2>
           <div className="w-12 h-1 bg-[#C58B45] mt-3 rounded-full" />
         </div>

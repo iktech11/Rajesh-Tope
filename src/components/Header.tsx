@@ -3,6 +3,7 @@ import type { Language } from '../types';
 import { translations } from '../data/translations';
 import gsap from 'gsap';
 import { Menu, X, Globe, Shield, ChevronDown } from 'lucide-react';
+import { ShiningText } from './ShiningText';
 
 interface Props {
   lang: Language;
@@ -268,7 +269,9 @@ export const Header: React.FC<Props> = ({ lang, onLanguageChange, onOpenAdmin })
                       : 'text-[#667085] hover:text-[#17243A] hover:bg-[#F7F8FA]/60'
                     }`}
                 >
-                  {item.label}
+                  <ShiningText variant="nav" duration={6}>
+                    {item.label}
+                  </ShiningText>
                   {activeSection === item.id && (
                     <span className="absolute bottom-0 left-2.5 right-2.5 h-[2px] bg-[#C58B45] rounded-full" />
                   )}
@@ -287,9 +290,9 @@ export const Header: React.FC<Props> = ({ lang, onLanguageChange, onOpenAdmin })
                   aria-expanded={langDropdownOpen}
                 >
                   <Globe className="w-3.5 h-3.5 text-[#C58B45]" />
-                  <span>
+                  <ShiningText variant="royal" duration={6}>
                     {languages.find((l) => l.code === lang)?.native}
-                  </span>
+                  </ShiningText>
                   <ChevronDown className="w-3 h-3 text-[#667085]" />
                 </button>
 
@@ -329,7 +332,9 @@ export const Header: React.FC<Props> = ({ lang, onLanguageChange, onOpenAdmin })
                 title="Admin Control Room"
               >
                 <Shield className="w-3.5 h-3.5 text-[#C58B45]" />
-                <span>{t.nav.admin}</span>
+                <ShiningText variant="amber" duration={6}>
+                  {t.nav.admin}
+                </ShiningText>
               </button>
 
               {/* Mobile Menu Button (Accessible touch size 44px) */}
