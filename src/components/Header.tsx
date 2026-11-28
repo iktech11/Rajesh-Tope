@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import type { Language } from '../types';
 import { translations } from '../data/translations';
+import gsap from 'gsap';
 import { Menu, X, Globe, Shield, ChevronDown } from 'lucide-react';
 
 interface Props {
@@ -27,6 +28,120 @@ export const Header: React.FC<Props> = ({ lang, onLanguageChange, onOpenAdmin })
   const [activeSection, setActiveSection] = useState('home');
 
   const t = translations[lang];
+  const subtitlePrefix = lang === 'mr' ? 'माजी मंत्री, ' : 'Former Minister, ';
+  const subtitleHighlight = lang === 'mr' ? 'महाराष्ट्र शासन' : 'Maharashtra';
+
+  const brandingRef = useRef<HTMLAnchorElement>(null);
+  const badgeRef = useRef<HTMLDivElement>(null);
+  const badgeShineRef = useRef<HTMLSpanElement>(null);
+  const titleTextRef = useRef<HTMLSpanElement>(null);
+  const subPrefixRef = useRef<HTMLSpanElement>(null);
+  const subHighlightRef = useRef<HTMLSpanElement>(null);
+  const cursorRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const fullSubtitle = `${subtitlePrefix}${subtitleHighlight}`;
+    const prefixLen = subtitlePrefix.length;
+
+    const setStaticSubtitle = () => {
+      if (subPrefixRef.current) subPrefixRef.current.textContent = subtitlePrefix;
+      if (subHighlightRef.current) subHighlightRef.current.textContent = subtitleHighlight;
+      if (cursorRef.current) cursorRef.current.style.opacity = '0';
+    };
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion || !brandingRef.current) {
+      setStaticSubtitle();
+      return;
+    }
+
+    const ctx = gsap.context(() => {
+      // 1. RT badge: gentle floating (1.5px max) + subtle gold glow pulse
+      if (badgeRef.current) {
+        gsap.to(badgeRef.current, {
+          y: -1.5,
+          boxShadow: '0 4px 14px rgba(197, 139, 69, 0.32)',
+          duration: 2.6,
+          repeat: -1,
+          yoyo: true,
+          ease: 'sine.inOut',
+        });
+      }
+
+      // 2. Soft golden light sweep across RT badge
+      if (badgeShineRef.current) {
+        gsap.fromTo(
+          badgeShineRef.current,
+          { xPercent: -120 },
+          {
+            xPercent: 320,
+            duration: 1.5,
+            repeat: -1,
+            repeatDelay: 3.2,
+            ease: 'power2.inOut',
+          },
+        );
+      }
+
+      // 3. RAJESH TOPE title gentle light sweep
+      if (titleTextRef.current) {
+        gsap.to(titleTextRef.current, {
+          backgroundPosition: '220% 50%',
+          duration: 5.5,
+          repeat: -1,
+          ease: 'none',
+        });
+      }
+
+      // 4. Blinking typewriter cursor
+      if (cursorRef.current) {
+        cursorRef.current.style.opacity = '1';
+        gsap.to(cursorRef.current, {
+          opacity: 0,
+          duration: 0.5,
+          repeat: -1,
+          yoyo: true,
+          ease: 'steps(1)',
+        });
+      }
+
+      // 5. Subtitle typewriter + delete loop (ref-based, zero React re-renders)
+      const tracker = { count: 0 };
+      const renderChars = () => {
+        const len = Math.round(tracker.count);
+        if (subPrefixRef.current) {
+          subPrefixRef.current.textContent = fullSubtitle.slice(0, Math.min(len, prefixLen));
+        }
+        if (subHighlightRef.current) {
+          subHighlightRef.current.textContent =
+            len > prefixLen ? fullSubtitle.slice(prefixLen, len) : '';
+        }
+      };
+
+      renderChars();
+
+      const typeTl = gsap.timeline({ repeat: -1, repeatDelay: 0.4 });
+      typeTl
+        .to(tracker, {
+          count: fullSubtitle.length,
+          duration: 1.8,
+          ease: 'none',
+          onUpdate: renderChars,
+        })
+        .to({}, { duration: 2.6 })
+        .to(tracker, {
+          count: 0,
+          duration: 1.0,
+          ease: 'none',
+          onUpdate: renderChars,
+        });
+    }, brandingRef);
+
+    return () => ctx.revert();
+  }, [subtitlePrefix, subtitleHighlight]);
 
   // News, Gallery, and Public Activities permanently removed from navItems
   const navItems = [
@@ -86,6 +201,7 @@ export const Header: React.FC<Props> = ({ lang, onLanguageChange, onOpenAdmin })
           <div className="flex items-center justify-between">
             {/* Left: Monogram and Title */}
             <a
+              ref={brandingRef}
               href="#home"
               onClick={(e) => {
                 e.preventDefault();
@@ -93,20 +209,50 @@ export const Header: React.FC<Props> = ({ lang, onLanguageChange, onOpenAdmin })
               }}
               className="flex items-center gap-2.5 sm:gap-3 group focus:outline-none min-h-[44px]"
             >
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#17243A] border-2 border-[#C58B45] flex items-center justify-center shrink-0">
-                <span className="text-white font-bold text-sm sm:text-base font-sans tracking-wide">
+              <div
+                ref={badgeRef}
+                className="relative overflow-hidden w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#0F1826] via-[#17243A] to-[#243B53] border-2 border-[#C58B45] flex items-center justify-center shrink-0 shadow-xs"
+              >
+                <span
+                  ref={badgeShineRef}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-[#F59E0B]/40 to-transparent skew-x-[-20deg]"
+                />
+                <span className="relative z-10 text-white font-bold text-sm sm:text-base font-sans tracking-wide">
                   RT
                 </span>
               </div>
               <div className="flex flex-col">
                 <div className="flex items-center gap-1.5 sm:gap-2">
-                  <span className="text-sm sm:text-base lg:text-lg font-bold tracking-tight text-[#17243A] uppercase font-sans leading-tight">
+                  <span
+                    ref={titleTextRef}
+                    className="text-sm sm:text-base lg:text-lg font-bold tracking-tight uppercase font-sans leading-tight bg-clip-text text-transparent"
+                    style={{
+                      backgroundImage:
+                        'linear-gradient(90deg, #17243A 0%, #243B53 35%, #B87B32 50%, #243B53 65%, #17243A 100%)',
+                      backgroundSize: '220% 100%',
+                      backgroundPosition: '0% 50%',
+                    }}
+                  >
                     {t.leaderName}
                   </span>
                   <span className="hidden sm:inline-block w-1.5 h-1.5 rounded-full bg-[#C58B45]" />
                 </div>
-                <span className="text-[10px] sm:text-xs text-[#667085] font-medium leading-none">
-                  {lang === 'mr' ? 'माजी मंत्री, महाराष्ट्र शासन' : 'Former Minister, Maharashtra'}
+                <span className="relative inline-block text-[10px] sm:text-xs text-[#667085] font-medium leading-none mt-0.5">
+                  {/* Invisible width-reserving text prevents any navbar layout shift */}
+                  <span className="invisible select-none whitespace-nowrap" aria-hidden="true">
+                    {subtitlePrefix}
+                    <span className="font-semibold">{subtitleHighlight}</span>
+                  </span>
+                  <span className="absolute left-0 top-0 whitespace-nowrap inline-flex items-center">
+                    <span ref={subPrefixRef} />
+                    <span ref={subHighlightRef} className="text-[#A66E2E] font-semibold" />
+                    <span
+                      ref={cursorRef}
+                      aria-hidden="true"
+                      className="inline-block w-[1.5px] h-[1em] bg-[#C58B45] ml-0.5"
+                    />
+                  </span>
                 </span>
               </div>
             </a>
