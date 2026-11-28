@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import type { Language } from '../types';
 import { translations } from '../data/translations';
 import { motion } from 'framer-motion';
-import { ArrowDown, ArrowUpRight, Compass } from 'lucide-react';
+import gsap from 'gsap';
+import { ArrowDown, ArrowUpRight, Compass, ShieldPlus } from 'lucide-react';
 import { AnimatedCounter } from './AnimatedCounter';
 
 interface Props {
@@ -11,6 +12,41 @@ interface Props {
 
 export const Hero: React.FC<Props> = ({ lang }) => {
   const t = translations[lang];
+  const warriorRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion || !warriorRef.current) return;
+
+    const ctx = gsap.context(() => {
+      gsap.from(warriorRef.current, {
+        opacity: 0,
+        y: 10,
+        duration: 0.6,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+      });
+
+      gsap.to('.corona-yoddha-text', {
+        backgroundPosition: '200% 50%',
+        duration: 7,
+        ease: 'none',
+        repeat: -1,
+      });
+
+      gsap.to('.corona-yoddha-underline', {
+        backgroundPosition: '200% 50%',
+        duration: 7,
+        ease: 'none',
+        repeat: -1,
+      });
+    }, warriorRef);
+
+    return () => ctx.revert();
+  }, []);
 
   const scrollTo = (id: string) => {
     const el = document.getElementById(id);
@@ -40,6 +76,45 @@ export const Hero: React.FC<Props> = ({ lang }) => {
             transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-7 flex flex-col justify-center order-2 lg:order-1"
           >
+            {/* Corona Yoddha (COVID Warrior) Animated Heading */}
+            <div
+              ref={warriorRef}
+              className="mb-3 sm:mb-4 inline-flex items-start sm:items-center gap-2.5 sm:gap-3 max-w-full"
+            >
+              <span
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-[#F59E0B]/15 via-[#D946EF]/10 to-[#2563EB]/15 border border-[#C58B45]/30 flex items-center justify-center shrink-0 shadow-xs mt-0.5 sm:mt-0"
+                aria-hidden="true"
+              >
+                <ShieldPlus className="w-4 h-4 sm:w-5 sm:h-5 text-[#D97706]" />
+              </span>
+
+              <div className="inline-block max-w-full">
+                <span
+                  className="corona-yoddha-text block text-lg sm:text-xl md:text-2xl font-extrabold tracking-tight leading-snug bg-clip-text text-transparent"
+                  style={{
+                    backgroundImage:
+                      'linear-gradient(90deg, #E65100 0%, #F59E0B 20%, #D946EF 42%, #7C3AED 62%, #2563EB 80%, #E65100 100%)',
+                    backgroundSize: '200% 100%',
+                    backgroundPosition: '0% 50%',
+                    filter: 'drop-shadow(0 2px 8px rgba(217, 70, 239, 0.16))',
+                  }}
+                >
+                  Corona Yoddha (COVID Warrior)
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="corona-yoddha-underline block h-[3px] w-full rounded-full mt-1"
+                  style={{
+                    backgroundImage:
+                      'linear-gradient(90deg, #E65100 0%, #F59E0B 20%, #D946EF 42%, #7C3AED 62%, #2563EB 80%, #E65100 100%)',
+                    backgroundSize: '200% 100%',
+                    backgroundPosition: '0% 50%',
+                    boxShadow: '0 2px 10px rgba(245, 158, 11, 0.25)',
+                  }}
+                />
+              </div>
+            </div>
+
             {/* Main Name: Rajesh Tope */}
             <motion.h1 
               initial={{ opacity: 0, y: 16 }}
