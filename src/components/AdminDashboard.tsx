@@ -215,8 +215,8 @@ export const AdminDashboard: React.FC<Props> = ({ isOpen, onClose, lang }) => {
       return;
     }
 
-    if (newPassword.length < 8) {
-      setPwChangeStatus({ error: 'New password must be at least 8 characters long.' });
+    if (newPassword.length < 4 || newPassword.length > 12) {
+      setPwChangeStatus({ error: 'New password must be between 4 and 12 characters long.' });
       return;
     }
 
@@ -685,7 +685,7 @@ export const AdminDashboard: React.FC<Props> = ({ isOpen, onClose, lang }) => {
 
                     <div>
                       <label className="block text-xs font-semibold text-[#17243A] mb-1">
-                        New Password (min 8 characters)
+                        New Password (4–12 characters)
                       </label>
                       <input
                         type="password"
@@ -693,7 +693,8 @@ export const AdminDashboard: React.FC<Props> = ({ isOpen, onClose, lang }) => {
                         onChange={(e) => setNewPassword(e.target.value)}
                         className="w-full px-3.5 py-2.5 rounded-xl border border-[#E7EAF0] text-xs text-[#17243A] focus:outline-none focus:border-[#17243A]"
                         required
-                        minLength={8}
+                        minLength={4}
+                        maxLength={12}
                       />
                     </div>
 
@@ -707,7 +708,8 @@ export const AdminDashboard: React.FC<Props> = ({ isOpen, onClose, lang }) => {
                         onChange={(e) => setConfirmPassword(e.target.value)}
                         className="w-full px-3.5 py-2.5 rounded-xl border border-[#E7EAF0] text-xs text-[#17243A] focus:outline-none focus:border-[#17243A]"
                         required
-                        minLength={8}
+                        minLength={4}
+                        maxLength={12}
                       />
                     </div>
 

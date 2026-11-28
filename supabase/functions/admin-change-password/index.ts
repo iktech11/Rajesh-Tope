@@ -27,8 +27,8 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({ error: 'Both current password and new password are required.' }, 400, req);
   }
 
-  if (newPassword.length < 8) {
-    return jsonResponse({ error: 'New password must be at least 8 characters long.' }, 400, req);
+  if (newPassword.length < 4 || newPassword.length > 12) {
+    return jsonResponse({ error: 'New password must be between 4 and 12 characters long.' }, 400, req);
   }
 
   try {

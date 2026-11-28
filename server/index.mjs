@@ -536,8 +536,8 @@ app.post('/api/admin/change-password', verifyAdminToken, async (req, res) => {
     return res.status(400).json({ error: 'Both current password and new password are required.' });
   }
 
-  if (typeof newPassword !== 'string' || newPassword.length < 8) {
-    return res.status(400).json({ error: 'New password must be at least 8 characters long.' });
+  if (typeof newPassword !== 'string' || newPassword.length < 4 || newPassword.length > 12) {
+    return res.status(400).json({ error: 'New password must be between 4 and 12 characters long.' });
   }
 
   try {

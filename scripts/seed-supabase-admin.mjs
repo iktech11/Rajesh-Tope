@@ -11,8 +11,8 @@ if (!url || !serviceKey || !password) {
   throw new Error('Required environment variables are missing.');
 }
 
-if (password.length < 12) {
-  throw new Error('Admin password must be at least 12 characters.');
+if (password.length < 4 || password.length > 12) {
+  throw new Error('Admin password must be between 4 and 12 characters.');
 }
 
 const headers = {
