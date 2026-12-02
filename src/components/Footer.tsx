@@ -19,7 +19,7 @@ export const Footer: React.FC<Props> = ({ lang, onLanguageChange, onOpenAdmin })
   };
 
   return (
-    <footer className="bg-[#17243A] text-white pt-12 sm:pt-16 pb-10 sm:pb-12 border-t border-[#0D192B]">
+    <footer className="relative z-10 bg-[#17243A] text-white pt-12 sm:pt-16 pb-10 sm:pb-12 border-t border-[#0D192B]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Main Footer Row */}
