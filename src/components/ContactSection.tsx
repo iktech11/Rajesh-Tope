@@ -62,11 +62,11 @@ export const ContactSection: React.FC<Props> = ({ lang }) => {
   ];
 
   return (
-    <section id="contact" className="py-12 sm:py-16 lg:py-24 bg-[#F7F8FA] border-b border-[#E7EAF0]">
+    <section id="contact" className="py-10 sm:py-12 lg:py-16 bg-[#F7F8FA] border-b border-[#E7EAF0]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
-        <div className="max-w-3xl mb-8 sm:mb-12">
+        <div className="max-w-3xl mb-6 sm:mb-8">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#E7EAF0] text-xs font-semibold mb-3">
             <span className="w-1.5 h-1.5 rounded-full bg-[#C58B45]" />
             <ShiningText variant="crimson">{t.contact.tag}</ShiningText>
@@ -81,7 +81,7 @@ export const ContactSection: React.FC<Props> = ({ lang }) => {
         </div>
 
         {/* Office Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 mb-8 sm:mb-12">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 mb-6 sm:mb-8">
           {offices.map((office, idx) => (
             <motion.div
               key={idx}
@@ -90,11 +90,11 @@ export const ContactSection: React.FC<Props> = ({ lang }) => {
               viewport={{ once: true, margin: "-30px" }}
               transition={{ duration: 0.4, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
               whileHover={{ y: -3, transition: { duration: 0.2 } }}
-              className="bg-white rounded-2xl border border-[#E7EAF0] p-5 sm:p-6 shadow-sm hover:shadow-card hover:border-[#17243A]/30 transition-all flex flex-col justify-between"
+              className="bg-white rounded-2xl border border-[#E7EAF0] p-4 sm:p-5 shadow-sm hover:shadow-card hover:border-[#17243A]/30 transition-all flex flex-col justify-between"
             >
               <div>
-                <div className="flex items-center justify-between mb-3.5 pb-3 border-b border-[#F1F3F6]">
-                  <span className="p-2 rounded-lg bg-[#FAF5EE] text-[#C58B45]">
+                <div className="flex items-center justify-between mb-2.5 pb-2.5 border-b border-[#F1F3F6]">
+                  <span className="p-1.5 rounded-lg bg-[#FAF5EE] text-[#C58B45]">
                     <Building2 className="w-4 h-4" />
                   </span>
                   <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#667085] bg-[#F7F8FA] px-2 py-0.5 rounded">
@@ -102,23 +102,23 @@ export const ContactSection: React.FC<Props> = ({ lang }) => {
                   </span>
                 </div>
 
-                <h3 className="text-sm sm:text-base font-bold mb-2 leading-snug">
+                <h3 className="text-sm sm:text-base font-bold mb-1.5 leading-snug">
                   <ShiningText variant={(['royal', 'emerald', 'indigo'] as const)[idx % 3]}>
                     {office.title}
                   </ShiningText>
                 </h3>
 
-                <p className="text-xs text-[#667085] leading-relaxed mb-4">
+                <p className="text-xs text-[#667085] leading-relaxed mb-3">
                   {office.address}
                 </p>
               </div>
 
-              <div className="pt-3 border-t border-[#F1F3F6]">
+              <div className="pt-2 border-t border-[#F1F3F6]">
                 <a
                   href={office.mapUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#17243A] hover:text-[#C58B45] transition-colors py-1 min-h-[44px]"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#17243A] hover:text-[#C58B45] transition-colors py-0.5 min-h-[36px]"
                 >
                   <MapPin className="w-3.5 h-3.5 text-[#C58B45]" />
                   <span>{lang === 'mr' ? 'गुगल मॅप्सवर स्थान पहा' : 'View Location on Maps'}</span>

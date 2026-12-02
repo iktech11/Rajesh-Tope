@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import type { Language } from './types';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { LoadingScreen } from './components/LoadingScreen';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
@@ -14,6 +16,52 @@ import { Footer } from './components/Footer';
 import { AdminDashboard } from './components/AdminDashboard';
 
 export function App() {
+  useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+
+    const mm = gsap.matchMedia();
+
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      // Smooth GSAP ScrollTrigger section reveals below the hero
+      gsap.utils.toArray<HTMLElement>('main section:not(#home)').forEach((section) => {
+        gsap.from(section, {
+          autoAlpha: 0,
+          y: 22,
+          duration: 0.65,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity,visibility',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top 86%',
+            once: true,
+          },
+        });
+      });
+    });
+
+    mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
+      // Subtle desktop-only parallax on selected existing images
+      gsap.utils.toArray<HTMLElement>('[data-parallax="image"]').forEach((el) => {
+        gsap.fromTo(
+          el,
+          { yPercent: -4 },
+          {
+            yPercent: 4,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: el.parentElement || el,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 0.6,
+            },
+          },
+        );
+      });
+    });
+
+    return () => mm.revert();
+  }, []);
+
   const [lang, setLang] = useState<Language>(() => {
     try {
       const saved = localStorage.getItem('rt_preferred_lang');

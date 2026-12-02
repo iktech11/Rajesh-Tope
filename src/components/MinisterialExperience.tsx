@@ -29,6 +29,7 @@ export const MinisterialExperience: React.FC<Props> = ({ lang }) => {
       case 'p-medical-edu': return `${import.meta.env.BASE_URL}images/ministerial-medical.jpg`;
       case 'p-water': return `${import.meta.env.BASE_URL}images/ministerial-water.jpg`;
       case 'p-energy': return `${import.meta.env.BASE_URL}images/ministerial-energy.jpg`;
+      case 'p-environment': return `${import.meta.env.BASE_URL}images/ministerial-environment.png`;
       case 'p-urban': return `${import.meta.env.BASE_URL}images/ministerial-urban.webp`;
       case 'p-health': return `${import.meta.env.BASE_URL}images/ministerial-health.webp`;
       default: return null;
@@ -76,7 +77,8 @@ export const MinisterialExperience: React.FC<Props> = ({ lang }) => {
         >
           {/* Background Image 1 */}
           <div
-            className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
+            data-parallax="image"
+            className="absolute inset-0 bg-cover bg-center scale-110 transition-transform duration-700 group-hover:scale-[1.14]"
             style={{ backgroundImage: `url(${import.meta.env.BASE_URL}images/ministerial-health.webp)` }}
           />
           {/* Deep professional overlay for clean contrast and readability */}

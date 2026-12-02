@@ -66,7 +66,8 @@ export const GhansawangiConstituency: React.FC<Props> = ({ lang }) => {
               >
                 {/* Background photo */}
                 <div 
-                  className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
+                  data-parallax="image"
+                  className="absolute inset-0 bg-cover bg-center scale-110 transition-transform duration-700 group-hover:scale-[1.14]"
                   style={{ backgroundImage: `url(${import.meta.env.BASE_URL}images/matsyodari-college.jpg)` }}
                 />
                 {/* Gradient overlay for readability */}

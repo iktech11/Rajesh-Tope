@@ -54,20 +54,52 @@ export const Hero: React.FC<Props> = ({ lang }) => {
   };
 
   return (
-    <section id="home" className="relative pt-24 sm:pt-28 pb-12 sm:pb-16 lg:pt-36 lg:pb-24 bg-[#FFFFFF] border-b border-[#E7EAF0] overflow-hidden">
-      {/* Background accents with subtle animated glow */}
-      <div className="absolute top-0 right-0 w-1/3 h-full bg-[#F7F8FA] -z-10 pointer-events-none hidden lg:block" />
-      <motion.div 
-        animate={{ 
-          scale: [1, 1.05, 1],
-          opacity: [0.35, 0.5, 0.35]
-        }}
-        transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute -top-24 -left-24 w-72 sm:w-96 h-72 sm:h-96 rounded-full bg-[#FAF5EE] blur-3xl -z-10 pointer-events-none" 
-      />
+    <section id="home" className="relative pt-24 sm:pt-28 pb-14 sm:pb-20 lg:pt-32 lg:pb-24 bg-[#FFFFFF] border-b border-[#E7EAF0] overflow-hidden">
+      {/* Very faint government-building architectural watermark */}
+      <svg
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute left-1/2 -translate-x-1/2 bottom-8 w-[640px] sm:w-[860px] h-auto opacity-[0.04] text-[#17243A]"
+        viewBox="0 0 860 320"
+        fill="currentColor"
+      >
+        <path d="M430 46 C380 46 340 76 330 116 H530 C520 76 480 46 430 46 Z" />
+        <rect x="426" y="14" width="8" height="34" rx="2" />
+        <rect x="305" y="118" width="250" height="16" rx="3" />
+        <rect x="260" y="138" width="340" height="12" rx="2" />
+        <g opacity="0.85">
+          <rect x="278" y="154" width="14" height="96" />
+          <rect x="318" y="154" width="14" height="96" />
+          <rect x="358" y="154" width="14" height="96" />
+          <rect x="398" y="154" width="14" height="96" />
+          <rect x="448" y="154" width="14" height="96" />
+          <rect x="488" y="154" width="14" height="96" />
+          <rect x="528" y="154" width="14" height="96" />
+          <rect x="568" y="154" width="14" height="96" />
+        </g>
+        <rect x="225" y="254" width="410" height="14" rx="3" />
+      </svg>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 items-center">
+      {/* Subtle bottom navy & gold architectural accent wave */}
+      <svg
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute bottom-0 inset-x-0 w-full h-12 sm:h-16"
+        viewBox="0 0 1440 64"
+        fill="none"
+        preserveAspectRatio="none"
+      >
+        <path
+          d="M0 48 C 360 62, 920 26, 1440 4 L 1440 20 C 940 46, 360 64, 0 54 Z"
+          fill="#C58B45"
+          fillOpacity="0.85"
+        />
+        <path
+          d="M0 54 C 380 64, 960 40, 1440 16 L 1440 64 L 0 64 Z"
+          fill="#17243A"
+        />
+      </svg>
+
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
           
           {/* Main Content Column with staggered storytelling animation */}
           <motion.div
@@ -76,6 +108,16 @@ export const Hero: React.FC<Props> = ({ lang }) => {
             transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-7 flex flex-col justify-center order-2 lg:order-1"
           >
+            {/* Location & State Badge */}
+            <div className="mb-3 sm:mb-4 flex flex-wrap items-center gap-2 text-xs">
+              <span className="font-semibold text-[#17243A]">
+                {lang === 'mr' ? 'घनसावंगी • जालना' : 'Ghansawangi • Jalna'}
+              </span>
+              <span className="text-[10px] uppercase font-mono tracking-wider text-[#A66E2E] bg-[#FAF5EE] border border-[#EAD7BE]/70 px-2.5 py-0.5 rounded font-bold">
+                Maharashtra
+              </span>
+            </div>
+
             {/* Corona Yoddha (COVID Warrior) Animated Heading */}
             <div
               ref={warriorRef}
@@ -191,7 +233,7 @@ export const Hero: React.FC<Props> = ({ lang }) => {
               transition={{ delay: 0.6, duration: 0.5 }}
               className="pt-4 sm:pt-6 border-t border-[#E7EAF0] grid grid-cols-3 gap-2 sm:gap-4 max-w-xl"
             >
-              <div className="p-2 sm:p-2.5 rounded-xl bg-[#F7F8FA]/60 border border-[#E7EAF0]/60">
+              <div className="p-2 sm:p-2.5 rounded-xl bg-gradient-to-br from-[#F7F8FA] to-white border border-[#E7EAF0]/80 shadow-xs hover:shadow-sm hover:border-[#C58B45]/40 hover:-translate-y-0.5 transition-all duration-300">
                 <div className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-[#17243A] tracking-tight">
                   <AnimatedCounter value={30} suffix="+" duration={1.5} />
                 </div>
@@ -199,7 +241,7 @@ export const Hero: React.FC<Props> = ({ lang }) => {
                   {lang === 'mr' ? 'वर्षे जनसेवा' : 'Years Service'}
                 </div>
               </div>
-              <div className="p-2 sm:p-2.5 rounded-xl bg-[#F7F8FA]/60 border border-[#E7EAF0]/60">
+              <div className="p-2 sm:p-2.5 rounded-xl bg-gradient-to-br from-[#F7F8FA] to-white border border-[#E7EAF0]/80 shadow-xs hover:shadow-sm hover:border-[#C58B45]/40 hover:-translate-y-0.5 transition-all duration-300">
                 <div className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-[#17243A] tracking-tight">
                   <AnimatedCounter value={25} duration={1.5} />
                 </div>
@@ -207,7 +249,7 @@ export const Hero: React.FC<Props> = ({ lang }) => {
                   {lang === 'mr' ? 'वर्षे आमदार कार्यकाळ' : 'Years as MLA'}
                 </div>
               </div>
-              <div className="p-2 sm:p-2.5 rounded-xl bg-[#F7F8FA]/60 border border-[#E7EAF0]/60">
+              <div className="p-2 sm:p-2.5 rounded-xl bg-gradient-to-br from-[#F7F8FA] to-white border border-[#E7EAF0]/80 shadow-xs hover:shadow-sm hover:border-[#C58B45]/40 hover:-translate-y-0.5 transition-all duration-300">
                 <div className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-[#17243A] tracking-tight">
                   B.E.
                 </div>
@@ -219,43 +261,55 @@ export const Hero: React.FC<Props> = ({ lang }) => {
 
           </motion.div>
 
-          {/* Portrait Column: Natural Mobile-First aspect ratio with subtle reveal */}
+          {/* Portrait Column: Seamless integration without card border or box */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
+            initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.7, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-5 flex justify-center lg:justify-end order-1 lg:order-2"
+            className="lg:col-span-5 flex flex-col items-center lg:items-end order-1 lg:order-2"
           >
-            <div className="relative w-full max-w-xs sm:max-w-sm lg:max-w-md">
-              <div className="overflow-hidden rounded-2xl bg-white border border-[#E7EAF0] shadow-card hover:shadow-elevated transition-shadow duration-500">
-                <div className="relative aspect-[4/4.5] sm:aspect-[4/5] bg-[#F7F8FA] overflow-hidden">
-                  <motion.img
-                    whileHover={{ scale: 1.02 }}
-                    transition={{ duration: 0.4 }}
+            <div className="relative w-full max-w-[300px] sm:max-w-[360px] lg:max-w-[440px]">
+              <div className="relative aspect-[4/4.3] sm:aspect-[4/4.6] overflow-hidden">
+                <div
+                  data-parallax="image"
+                  className="w-full h-full"
+                  style={{
+                    maskImage:
+                      'radial-gradient(ellipse 76% 84% at 50% 45%, #000000 52%, rgba(0,0,0,0.68) 74%, transparent 98%)',
+                    WebkitMaskImage:
+                      'radial-gradient(ellipse 76% 84% at 50% 45%, #000000 52%, rgba(0,0,0,0.68) 74%, transparent 98%)',
+                  }}
+                >
+                  <img
                     src={`${import.meta.env.BASE_URL}images/rajesh-tope-portrait.jpg`}
                     alt="Rajesh Tope - Official Portrait"
                     className="w-full h-full object-cover object-top"
                     loading="eager"
                   />
-                  <div className="absolute inset-x-0 bottom-0 h-20 sm:h-24 bg-gradient-to-t from-[#17243A]/90 via-[#17243A]/40 to-transparent flex flex-col justify-end p-3.5 sm:p-4 text-white">
-                    <span className="text-[10px] font-mono tracking-widest uppercase text-[#C58B45] font-semibold">
-                      Official Archive
-                    </span>
-                    <span className="text-sm sm:text-base font-bold text-white tracking-wide">
-                      {lang === 'mr' ? 'राजेश अंकुशराव टोपे' : 'Rajesh A. Tope'}
-                    </span>
-                  </div>
                 </div>
+                {/* Soft edge fade into clean white background */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#FFFFFF] via-[#FFFFFF]/45 to-transparent"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-[#FFFFFF] to-transparent"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[#FFFFFF] to-transparent"
+                />
+              </div>
 
-                {/* Bottom caption */}
-                <div className="px-3.5 sm:px-4 py-2.5 bg-[#FFFFFF] border-t border-[#E7EAF0] flex items-center justify-between text-[11px] text-[#667085]">
-                  <span className="font-semibold text-[#17243A]">
-                    {lang === 'mr' ? 'घनसावंगी • जालना' : 'Ghansawangi • Jalna'}
-                  </span>
-                  <span className="text-[10px] uppercase font-mono tracking-wider text-[#A66E2E] bg-[#FAF5EE] px-2 py-0.5 rounded font-bold">
-                    Maharashtra
-                  </span>
-                </div>
+              <div className="mt-1 flex items-center justify-center lg:justify-end gap-2 text-[11px] text-[#667085]">
+                <span className="text-[10px] font-mono tracking-widest uppercase text-[#A66E2E] font-semibold">
+                  Official Archive
+                </span>
+                <span aria-hidden="true">•</span>
+                <span className="font-semibold text-[#17243A]">
+                  {lang === 'mr' ? 'राजेश अंकुशराव टोपे' : 'Rajesh A. Tope'}
+                </span>
               </div>
             </div>
           </motion.div>
