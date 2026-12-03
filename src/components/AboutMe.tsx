@@ -46,7 +46,7 @@ export const AboutMe: React.FC<Props> = ({ lang }) => {
   ];
 
   return (
-    <section id="about" className="py-12 sm:py-16 lg:py-24 bg-[#F7F8FA] border-b border-[#E7EAF0]">
+    <section id="about" className="py-12 sm:py-16 lg:py-24 bg-[#F7F8FA]/80 border-b border-[#E7EAF0]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}

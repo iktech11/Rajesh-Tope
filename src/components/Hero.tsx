@@ -54,7 +54,7 @@ export const Hero: React.FC<Props> = ({ lang }) => {
   };
 
   return (
-    <section id="home" className="relative pt-24 sm:pt-28 pb-14 sm:pb-20 lg:pt-32 lg:pb-24 bg-[#FFFFFF] border-b border-[#E7EAF0] overflow-hidden">
+    <section id="home" className="relative pt-24 sm:pt-28 pb-14 sm:pb-20 lg:pt-32 lg:pb-24 bg-transparent border-b border-[#E7EAF0] overflow-hidden">
       {/* Very faint government-building architectural watermark */}
       <svg
         aria-hidden="true"

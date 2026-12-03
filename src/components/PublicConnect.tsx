@@ -196,7 +196,7 @@ export const PublicConnect: React.FC<Props> = ({ lang }) => {
   };
 
   return (
-    <section id="connect" className="py-12 sm:py-16 lg:py-24 bg-[#FFFFFF] border-b border-[#E7EAF0]">
+    <section id="connect" className="py-12 sm:py-16 lg:py-24 bg-transparent border-b border-[#E7EAF0]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* Section Header */}

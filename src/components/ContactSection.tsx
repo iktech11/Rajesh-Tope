@@ -62,7 +62,7 @@ export const ContactSection: React.FC<Props> = ({ lang }) => {
   ];
 
   return (
-    <section id="contact" className="py-10 sm:py-12 lg:py-16 bg-[#F7F8FA] border-b border-[#E7EAF0]">
+    <section id="contact" className="py-10 sm:py-12 lg:py-16 bg-[#F7F8FA]/80 border-b border-[#E7EAF0]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}

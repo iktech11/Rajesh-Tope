@@ -3,6 +3,7 @@ import type { Language } from './types';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { LoadingScreen } from './components/LoadingScreen';
+import { PremiumWhiteBackground } from './components/PremiumWhiteBackground';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { AboutMe } from './components/AboutMe';
@@ -85,7 +86,10 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF] text-[#17243A] flex flex-col font-sans selection:bg-[#C58B45]/20 selection:text-[#17243A] overflow-x-hidden w-full">
+    <div className="relative min-h-screen bg-[#FFFFFF] text-[#17243A] flex flex-col font-sans selection:bg-[#C58B45]/20 selection:text-[#17243A] overflow-x-hidden w-full">
+      {/* Subtle Animated White, Silver-Blue & Gold Background */}
+      <PremiumWhiteBackground />
+
       {/* 2-Second Branded Loading Screen on initial visit */}
       {isLoading && (
         <LoadingScreen onComplete={() => setIsLoading(false)} lang={lang} />
@@ -99,7 +103,7 @@ export function App() {
       />
 
       {/* Main Content Sections */}
-      <main className="flex-1 w-full overflow-x-hidden">
+      <main className="relative z-10 flex-1 w-full overflow-x-hidden">
         <Hero lang={lang} />
         <AboutMe lang={lang} />
         <PoliticalJourney lang={lang} />
