@@ -5,6 +5,7 @@ import { checkRateLimit } from '../_shared/rateLimit.ts';
 
 const VALID_STATUSES = ['New', 'Under Review', 'Action Taken', 'Resolved', 'Closed'] as const;
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function generateRefNo(): string {
   const arr = new Uint32Array(1);
@@ -19,6 +20,7 @@ function mapSubmissionRow(row: Record<string, unknown>) {
     refNo: String(row.ref_no),
     fullName: String(row.full_name),
     mobile: String(row.mobile),
+    email: row.email ? String(row.email) : '',
     village: String(row.village),
     subject: String(row.subject),
     message: String(row.message),
@@ -61,7 +63,7 @@ Deno.serve(async (req: Request) => {
         return jsonResponse({ error: 'Invalid JSON payload.' }, 400, req);
       }
 
-      const { fullName, mobile, village, subject, message } = body as Record<string, unknown>;
+      const { fullName, mobile, email, village, subject, message } = body as Record<string, unknown>;
 
       if (typeof fullName !== 'string' || !fullName.trim()) {
         return jsonResponse({ error: 'Full Name is required.' }, 400, req);
@@ -70,6 +72,11 @@ Deno.serve(async (req: Request) => {
       const cleanMobile = (typeof mobile === 'string' ? mobile : String(mobile ?? '')).replace(/\D/g, '');
       if (cleanMobile.length !== 10) {
         return jsonResponse({ error: 'Valid 10-digit Mobile Number is required.' }, 400, req);
+      }
+
+      const cleanEmail = typeof email === 'string' ? email.trim() : '';
+      if (!cleanEmail || !EMAIL_REGEX.test(cleanEmail)) {
+        return jsonResponse({ error: 'Valid Email Address is required.' }, 400, req);
       }
 
       if (typeof village !== 'string' || !village.trim()) {
@@ -98,6 +105,7 @@ Deno.serve(async (req: Request) => {
           ref_no: refNo,
           full_name: fullName.trim(),
           mobile: cleanMobile,
+          email: cleanEmail,
           village: village.trim(),
           subject: subject.trim(),
           message: message.trim(),
@@ -139,7 +147,7 @@ Deno.serve(async (req: Request) => {
       const supabase = getSupabaseAdmin();
       const { data, error } = await supabase
         .from('submissions')
-        .select('id, ref_no, full_name, mobile, village, subject, message, date, status, admin_notes')
+        .select('id, ref_no, full_name, mobile, email, village, subject, message, date, status, admin_notes')
         .order('created_at', { ascending: false });
 
       if (error) {
@@ -190,7 +198,7 @@ Deno.serve(async (req: Request) => {
         .from('submissions')
         .update(updateFields)
         .eq('id', id)
-        .select('id, ref_no, full_name, mobile, village, subject, message, date, status, admin_notes')
+        .select('id, ref_no, full_name, mobile, email, village, subject, message, date, status, admin_notes')
         .maybeSingle();
 
       if (error) {

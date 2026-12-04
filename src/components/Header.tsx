@@ -212,16 +212,13 @@ export const Header: React.FC<Props> = ({ lang, onLanguageChange, onOpenAdmin })
             >
               <div
                 ref={badgeRef}
-                className="relative overflow-hidden w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#0F1826] via-[#17243A] to-[#243B53] border-2 border-[#C58B45] flex items-center justify-center shrink-0 shadow-xs"
+                className="relative overflow-hidden w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#17243A] border-2 border-[#C58B45] flex items-center justify-center shrink-0 shadow-xs"
               >
-                <span
-                  ref={badgeShineRef}
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-[#F59E0B]/40 to-transparent skew-x-[-20deg]"
+                <img
+                  src={`${import.meta.env.BASE_URL}images/rajesh-tope-avatar.jpg`}
+                  alt="Shri Rajesh Tope"
+                  className="w-full h-full object-cover object-top rounded-full"
                 />
-                <span className="relative z-10 text-white font-bold text-sm sm:text-base font-sans tracking-wide">
-                  RT
-                </span>
               </div>
               <div className="flex flex-col">
                 <div className="flex items-center gap-1.5 sm:gap-2">
@@ -235,7 +232,7 @@ export const Header: React.FC<Props> = ({ lang, onLanguageChange, onOpenAdmin })
                       backgroundPosition: '0% 50%',
                     }}
                   >
-                    {t.leaderName}
+                    {lang === 'en' ? 'Shri Rajesh Tope' : t.leaderName}
                   </span>
                   <span className="hidden sm:inline-block w-1.5 h-1.5 rounded-full bg-[#C58B45]" />
                 </div>

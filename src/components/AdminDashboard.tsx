@@ -1,18 +1,24 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import type { Language, PublicConnectSubmission } from '../types';
-import { developmentProjects as defaultProjects } from '../data/politicalData';
 import { API_URLS } from '../config/api';
 import {
   Lock,
   X,
   Users,
-  FolderGit2,
   Download,
   LogOut,
   KeyRound,
   CheckCircle2,
-  AlertCircle
+  AlertCircle,
+  Mail,
+  ExternalLink,
+  ChevronDown
 } from 'lucide-react';
+import {
+  buildGmailComposeUrl,
+  INTENDED_SENDER_EMAIL,
+  isValidEmail
+} from '../utils/petitionEmail';
 
 interface Props {
   isOpen: boolean;
@@ -26,11 +32,12 @@ export const AdminDashboard: React.FC<Props> = ({ isOpen, onClose, lang }) => {
   const [loginError, setLoginError] = useState('');
   const [isLoggingIn, setIsLoggingIn] = useState(false);
 
-  const [activeTab, setActiveTab] = useState<'submissions' | 'projects' | 'password'>('submissions');
+  const [activeTab, setActiveTab] = useState<'New' | 'Under Review' | 'Action Taken' | 'Closed' | 'password'>('New');
   const [submissions, setSubmissions] = useState<PublicConnectSubmission[]>([]);
-  const [statusFilter, setStatusFilter] = useState<string>('all');
   const [selectedSub, setSelectedSub] = useState<PublicConnectSubmission | null>(null);
   const [notesDraft, setNotesDraft] = useState('');
+  const [replyDraft, setReplyDraft] = useState('');
+  const [replyError, setReplyError] = useState<string | null>(null);
   const [isSavingUpdate, setIsSavingUpdate] = useState(false);
   const [updateFeedback, setUpdateFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [loginNotice, setLoginNotice] = useState('');
@@ -142,9 +149,41 @@ export const AdminDashboard: React.FC<Props> = ({ isOpen, onClose, lang }) => {
   };
 
   const selectSubmission = (sub: PublicConnectSubmission) => {
+    if (selectedSub?.id === sub.id) {
+      setSelectedSub(null);
+      setReplyDraft('');
+      setReplyError(null);
+      setUpdateFeedback(null);
+      return;
+    }
     setSelectedSub(sub);
     setNotesDraft(sub.adminNotes || '');
+    setReplyDraft('');
+    setReplyError(null);
     setUpdateFeedback(null);
+  };
+
+  const handleReplyViaGmail = () => {
+    if (!selectedSub) return;
+    setReplyError(null);
+
+    if (!isValidEmail(selectedSub.email)) {
+      setReplyError('This petition does not have a valid citizen email address.');
+      return;
+    }
+
+    if (!replyDraft.trim()) {
+      setReplyError('Please enter a reply message before opening Gmail.');
+      return;
+    }
+
+    const gmailUrl = buildGmailComposeUrl({
+      to: selectedSub.email!,
+      subject: selectedSub.subject,
+      body: replyDraft,
+    });
+
+    window.open(gmailUrl, '_blank', 'noopener,noreferrer');
   };
 
   const updateSubStatus = async (
@@ -246,7 +285,7 @@ export const AdminDashboard: React.FC<Props> = ({ isOpen, onClose, lang }) => {
         setSelectedSub(null);
         setSubmissions([]);
         setIsAuthenticated(false);
-        setActiveTab('submissions');
+        setActiveTab('New');
         setLoginNotice('Password updated securely. All previous sessions were invalidated—please sign in with your new password.');
       } else {
         const errData = await res.json().catch(() => ({}));
@@ -260,12 +299,13 @@ export const AdminDashboard: React.FC<Props> = ({ isOpen, onClose, lang }) => {
   };
 
   const exportCSV = () => {
-    const headers = ['RefNo', 'Date', 'Full Name', 'Mobile Number', 'Village / City', 'Subject', 'Detailed Message', 'Status', 'Admin Notes'];
+    const headers = ['RefNo', 'Date', 'Full Name', 'Mobile Number', 'Email Address', 'Village / City', 'Subject', 'Detailed Message', 'Status', 'Admin Notes'];
     const rows = submissions.map(s => [
       `"${s.refNo}"`,
       `"${s.date}"`,
       `"${s.fullName}"`,
       `"${s.mobile}"`,
+      `"${(s.email || '').replace(/"/g, '""')}"`,
       `"${s.village}"`,
       `"${s.subject.replace(/"/g, '""')}"`,
       `"${s.message.replace(/"/g, '""')}"`,
@@ -388,50 +428,62 @@ export const AdminDashboard: React.FC<Props> = ({ isOpen, onClose, lang }) => {
         ) : (
           /* Authenticated Dashboard */
           <div className="flex-1 flex flex-col overflow-hidden">
-            {/* Top Sub-nav Tabs */}
-            <div className="px-5 py-2.5 bg-[#F7F8FA] border-b border-[#E7EAF0] flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => setActiveTab('submissions')}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all min-h-[36px] ${activeTab === 'submissions'
-                      ? 'bg-white text-[#17243A] shadow-sm'
-                      : 'text-[#667085] hover:text-[#17243A]'
-                    }`}
-                >
-                  <Users className="w-3.5 h-3.5 text-[#C58B45]" />
-                  <span>{lang === 'mr' ? 'नागरिक निवेदने' : 'Citizen Petitions'}</span>
-                  <span className="ml-1 px-1.5 py-0.2 rounded-full bg-[#FAF5EE] text-[#A66E2E] text-[10px] font-mono">
-                    {submissions.length}
-                  </span>
-                </button>
+            {/* Top Sub-nav Tabs: Citizen Petitions -> Under Review -> Action Taken -> Closed -> Security & Password */}
+            <div className="px-4 sm:px-5 py-2.5 bg-[#F7F8FA] border-b border-[#E7EAF0] flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                {(
+                  [
+                    { id: 'New', label: lang === 'mr' ? 'नागरिक निवेदने' : 'Citizen Petitions' },
+                    { id: 'Under Review', label: 'Under Review' },
+                    { id: 'Action Taken', label: 'Action Taken' },
+                    { id: 'Closed', label: 'Closed' },
+                  ] as const
+                ).map((tab) => {
+                  const count = submissions.filter((s) => s.status === tab.id).length;
+                  const isActive = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      onClick={() => {
+                        setActiveTab(tab.id);
+                        setSelectedSub(null);
+                        setUpdateFeedback(null);
+                      }}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all min-h-[36px] shrink-0 ${
+                        isActive
+                          ? 'bg-white text-[#17243A] shadow-sm border border-[#E7EAF0]'
+                          : 'text-[#667085] hover:text-[#17243A]'
+                      }`}
+                    >
+                      {tab.id === 'New' && <Users className="w-3.5 h-3.5 text-[#C58B45]" />}
+                      <span>{tab.label}</span>
+                      <span className="ml-0.5 px-1.5 py-0.2 rounded-full bg-[#FAF5EE] text-[#A66E2E] text-[10px] font-mono">
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
 
                 <button
-                  onClick={() => setActiveTab('projects')}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all min-h-[36px] ${activeTab === 'projects'
-                      ? 'bg-white text-[#17243A] shadow-sm'
+                  onClick={() => {
+                    setActiveTab('password');
+                    setSelectedSub(null);
+                  }}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all min-h-[36px] shrink-0 ${
+                    activeTab === 'password'
+                      ? 'bg-white text-[#17243A] shadow-sm border border-[#E7EAF0]'
                       : 'text-[#667085] hover:text-[#17243A]'
-                    }`}
-                >
-                  <FolderGit2 className="w-3.5 h-3.5 text-[#C58B45]" />
-                  <span>{lang === 'mr' ? 'विकासकामे' : 'Development Projects'}</span>
-                </button>
-
-                <button
-                  onClick={() => setActiveTab('password')}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all min-h-[36px] ${activeTab === 'password'
-                      ? 'bg-white text-[#17243A] shadow-sm'
-                      : 'text-[#667085] hover:text-[#17243A]'
-                    }`}
+                  }`}
                 >
                   <KeyRound className="w-3.5 h-3.5 text-[#C58B45]" />
                   <span>Security & Password</span>
                 </button>
               </div>
 
-              {activeTab === 'submissions' && (
+              {activeTab !== 'password' && (
                 <button
                   onClick={exportCSV}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E7EAF0] bg-white text-xs font-semibold text-[#17243A] hover:bg-[#F7F8FA] transition-colors min-h-[36px]"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E7EAF0] bg-white text-xs font-semibold text-[#17243A] hover:bg-[#F7F8FA] transition-colors min-h-[36px] shrink-0"
                 >
                   <Download className="w-3.5 h-3.5 text-[#C58B45]" />
                   <span className="hidden sm:inline">{lang === 'mr' ? 'CSV एक्सपोर्ट' : 'Export CSV'}</span>
@@ -439,204 +491,237 @@ export const AdminDashboard: React.FC<Props> = ({ isOpen, onClose, lang }) => {
               )}
             </div>
 
-            {/* Tab 1: Submissions */}
-            {activeTab === 'submissions' && (
+            {/* Tab 1..4: Workflow Status Petitions (Full-width expandable accordion) */}
+            {activeTab !== 'password' && (
               <div className="flex-1 overflow-y-auto p-4 sm:p-6">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                  {/* Left: Submissions Table */}
-                  <div className="lg:col-span-7 space-y-3">
-                    <div className="flex items-center justify-between text-xs text-[#667085] pb-2 border-b border-[#E7EAF0]">
-                      <span className="font-semibold text-[#17243A]">
-                        {submissions.length} Total Petitions
-                      </span>
-                      <div className="flex items-center gap-1">
-                        <span>Filter:</span>
-                        <select
-                          value={statusFilter}
-                          onChange={(e) => setStatusFilter(e.target.value)}
-                          className="px-2 py-0.5 rounded border border-[#E7EAF0] text-xs bg-white text-[#17243A]"
-                        >
-                          <option value="all">All</option>
-                          <option value="New">New</option>
-                          <option value="Under Review">Under Review</option>
-                          <option value="Action Taken">Action Taken</option>
-                          <option value="Closed">Closed</option>
-                        </select>
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      {submissions
-                        .filter(s => statusFilter === 'all' || s.status === statusFilter)
-                        .map(sub => (
-                          <div
-                            key={sub.id}
-                            onClick={() => selectSubmission(sub)}
-                            className={`p-3.5 rounded-xl border text-xs cursor-pointer transition-all ${selectedSub?.id === sub.id
-                                ? 'border-[#17243A] bg-[#FAF5EE]/50 shadow-sm'
-                                : 'border-[#E7EAF0] bg-white hover:bg-[#F7F8FA]'
-                              }`}
-                          >
-                            <div className="flex items-center justify-between mb-1">
-                              <span className="font-mono font-bold text-[#A66E2E]">
-                                {sub.refNo}
-                              </span>
-                              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${sub.status === 'New'
-                                  ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                                  : sub.status === 'Under Review'
-                                    ? 'bg-amber-50 text-amber-700 border border-amber-200'
-                                    : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                                }`}>
-                                {sub.status}
-                              </span>
-                            </div>
-                            <div className="font-bold text-[#17243A] text-xs sm:text-sm mb-0.5">
-                              {sub.fullName}
-                            </div>
-                            <div className="text-[#667085] line-clamp-1 mb-1.5 font-medium">
-                              {sub.subject}
-                            </div>
-                            <div className="flex items-center justify-between text-[11px] text-[#667085] pt-1 border-t border-[#F1F3F6]">
-                              <span>{sub.village}</span>
-                              <span className="font-mono">{sub.date}</span>
-                            </div>
-                          </div>
-                        ))}
-                    </div>
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between text-xs text-[#667085] pb-2 border-b border-[#E7EAF0]">
+                    <span className="font-semibold text-[#17243A]">
+                      {submissions.filter((s) => s.status === activeTab).length}{' '}
+                      {activeTab === 'New' ? 'New Citizen Petitions' : `${activeTab} Petitions`}
+                    </span>
+                    <span className="text-[11px]">Click a petition to expand details, reply &amp; update status</span>
                   </div>
 
-                  {/* Right: Selected Submission Review */}
-                  <div className="lg:col-span-5 bg-[#F7F8FA] rounded-2xl p-4 sm:p-5 border border-[#E7EAF0] flex flex-col justify-between">
-                    {selectedSub ? (
-                      <div className="space-y-3.5">
-                        <div className="pb-2.5 border-b border-[#E7EAF0] flex items-center justify-between">
-                          <div>
-                            <span className="text-[10px] font-mono uppercase text-[#667085]">
-                              Tracking ID
-                            </span>
-                            <div className="font-mono font-bold text-[#17243A] text-sm">
-                              {selectedSub.refNo}
-                            </div>
-                          </div>
-                          <span className="text-[11px] text-[#667085]">{selectedSub.date}</span>
-                        </div>
-
-                        <div className="space-y-2 text-xs">
-                          <div>
-                            <span className="text-[#667085] block">Applicant Name:</span>
-                            <span className="font-bold text-[#17243A] text-sm">{selectedSub.fullName}</span>
-                          </div>
-                          <div>
-                            <span className="text-[#667085] block">Mobile Number:</span>
-                            <a href={`tel:${selectedSub.mobile}`} className="font-mono font-bold text-[#17243A] underline">
-                              +91 {selectedSub.mobile}
-                            </a>
-                          </div>
-                          <div>
-                            <span className="text-[#667085] block">Village / City:</span>
-                            <span className="font-semibold text-[#17243A]">{selectedSub.village}</span>
-                          </div>
-                          <div>
-                            <span className="text-[#667085] block">Subject:</span>
-                            <span className="font-bold text-[#17243A]">{selectedSub.subject}</span>
-                          </div>
-                          <div>
-                            <span className="text-[#667085] block">Detailed Message:</span>
-                            <div className="p-3 bg-white rounded-xl border border-[#E7EAF0] text-[#17243A] mt-1 leading-relaxed whitespace-pre-wrap max-h-48 overflow-y-auto">
-                              {selectedSub.message}
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Status Update & Admin Notes */}
-                        <div className="pt-2.5 border-t border-[#E7EAF0] space-y-3">
-                          <div className="space-y-1.5">
-                            <label className="text-xs font-bold text-[#17243A] block">
-                              Change Workflow Status:
-                            </label>
-                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                              {(['New', 'Under Review', 'Action Taken', 'Closed'] as const).map(st => (
-                                <button
-                                  key={st}
-                                  type="button"
-                                  disabled={isSavingUpdate}
-                                  onClick={() => updateSubStatus(selectedSub.id, st, notesDraft)}
-                                  className={`py-1.5 px-2 rounded-lg text-[11px] font-bold border transition-colors disabled:opacity-50 ${selectedSub.status === st
-                                      ? 'bg-[#17243A] text-white border-[#17243A]'
-                                      : 'bg-white text-[#667085] border-[#E7EAF0] hover:text-[#17243A]'
-                                    }`}
-                                >
-                                  {st}
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-
-                          <div className="space-y-1.5">
-                            <label className="text-xs font-bold text-[#17243A] block">
-                              Admin Notes:
-                            </label>
-                            <textarea
-                              rows={3}
-                              value={notesDraft}
-                              onChange={(e) => setNotesDraft(e.target.value)}
-                              placeholder="Add internal office / follow-up notes..."
-                              className="w-full p-2.5 rounded-xl border border-[#E7EAF0] bg-white text-xs text-[#17243A] focus:outline-none focus:border-[#17243A]"
-                            />
-                            <div className="flex items-center justify-between gap-2">
-                              {updateFeedback ? (
-                                <span className={`text-[11px] font-medium ${updateFeedback.type === 'success' ? 'text-emerald-700' : 'text-red-600'}`}>
-                                  {updateFeedback.text}
-                                </span>
-                              ) : (
-                                <span />
-                              )}
+                  {submissions.filter((s) => s.status === activeTab).length === 0 ? (
+                    <div className="py-14 flex flex-col items-center justify-center text-center text-[#667085] text-xs">
+                      <Users className="w-7 h-7 text-[#D0D6E2] mb-2" />
+                      <span>
+                        No petitions in{' '}
+                        <strong className="text-[#17243A]">
+                          {activeTab === 'New' ? 'Citizen Petitions' : activeTab}
+                        </strong>
+                        .
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="space-y-2.5">
+                      {submissions
+                        .filter((s) => s.status === activeTab)
+                        .map((sub) => {
+                          const isExpanded = selectedSub?.id === sub.id;
+                          return (
+                            <div
+                              key={sub.id}
+                              className={`rounded-xl border transition-all overflow-hidden ${
+                                isExpanded
+                                  ? 'border-[#17243A] bg-[#FAF5EE]/30 shadow-sm'
+                                  : 'border-[#E7EAF0] bg-white hover:border-[#17243A]/40'
+                              }`}
+                            >
+                              {/* Petition Summary Row (click to expand below) */}
                               <button
                                 type="button"
-                                disabled={isSavingUpdate}
-                                onClick={() => updateSubStatus(selectedSub.id, selectedSub.status, notesDraft)}
-                                className="px-3 py-1.5 rounded-lg bg-[#17243A] hover:bg-[#243B53] text-white text-[11px] font-bold transition-colors disabled:opacity-50"
+                                onClick={() => selectSubmission(sub)}
+                                className="w-full text-left p-3.5 sm:p-4 text-xs focus:outline-none"
                               >
-                                {isSavingUpdate ? 'Saving...' : 'Save Notes'}
+                                <div className="flex items-center justify-between gap-2 mb-1">
+                                  <span className="font-mono font-bold text-[#A66E2E]">
+                                    {sub.refNo}
+                                  </span>
+                                  <div className="flex items-center gap-2">
+                                    <span
+                                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                        sub.status === 'New'
+                                          ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                                          : sub.status === 'Under Review'
+                                            ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                                            : sub.status === 'Action Taken'
+                                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                              : 'bg-slate-100 text-slate-700 border border-slate-200'
+                                      }`}
+                                    >
+                                      {sub.status}
+                                    </span>
+                                    <ChevronDown
+                                      className={`w-4 h-4 text-[#667085] transition-transform duration-200 ${
+                                        isExpanded ? 'rotate-180 text-[#17243A]' : ''
+                                      }`}
+                                    />
+                                  </div>
+                                </div>
+                                <div className="font-bold text-[#17243A] text-xs sm:text-sm mb-0.5">
+                                  {sub.fullName}
+                                </div>
+                                <div className="text-[#667085] line-clamp-1 mb-1.5 font-medium">
+                                  {sub.subject}
+                                </div>
+                                <div className="flex items-center justify-between text-[11px] text-[#667085] pt-1 border-t border-[#F1F3F6]">
+                                  <span>{sub.village}</span>
+                                  <span className="font-mono">{sub.date}</span>
+                                </div>
                               </button>
+
+                              {/* Expanded Full Details, Workflow Status, Reply & Admin Notes directly below */}
+                              {isExpanded && selectedSub && (
+                                <div className="border-t border-[#E7EAF0] bg-[#F7F8FA] p-4 sm:p-5 space-y-4">
+                                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs bg-white p-3.5 rounded-xl border border-[#E7EAF0]">
+                                    <div>
+                                      <span className="text-[#667085] block">Applicant Name:</span>
+                                      <span className="font-bold text-[#17243A] text-sm">{selectedSub.fullName}</span>
+                                    </div>
+                                    <div>
+                                      <span className="text-[#667085] block">Mobile Number:</span>
+                                      <a href={`tel:${selectedSub.mobile}`} className="font-mono font-bold text-[#17243A] underline">
+                                        +91 {selectedSub.mobile}
+                                      </a>
+                                    </div>
+                                    <div>
+                                      <span className="text-[#667085] block">Email Address:</span>
+                                      {isValidEmail(selectedSub.email) ? (
+                                        <span className="font-semibold text-[#17243A] break-all">
+                                          {selectedSub.email}
+                                        </span>
+                                      ) : (
+                                        <span className="italic text-[#667085]">Not provided</span>
+                                      )}
+                                    </div>
+                                    <div>
+                                      <span className="text-[#667085] block">Village / City:</span>
+                                      <span className="font-semibold text-[#17243A]">{selectedSub.village}</span>
+                                    </div>
+                                  </div>
+
+                                  <div className="text-xs space-y-1.5">
+                                    <div>
+                                      <span className="text-[#667085] font-medium">Subject: </span>
+                                      <span className="font-bold text-[#17243A]">{selectedSub.subject}</span>
+                                    </div>
+                                    <div>
+                                      <span className="text-[#667085] block font-medium mb-1">Detailed Message:</span>
+                                      <div className="p-3 bg-white rounded-xl border border-[#E7EAF0] text-[#17243A] leading-relaxed whitespace-pre-wrap max-h-56 overflow-y-auto">
+                                        {selectedSub.message}
+                                      </div>
+                                    </div>
+                                  </div>
+
+                                  {/* Status Update */}
+                                  <div className="pt-3 border-t border-[#E7EAF0] space-y-1.5">
+                                    <label className="text-xs font-bold text-[#17243A] block">
+                                      Change Workflow Status:
+                                    </label>
+                                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                      {(['New', 'Under Review', 'Action Taken', 'Closed'] as const).map((st) => (
+                                        <button
+                                          key={st}
+                                          type="button"
+                                          disabled={isSavingUpdate}
+                                          onClick={() => updateSubStatus(selectedSub.id, st, notesDraft)}
+                                          className={`py-2 px-2.5 rounded-lg text-[11px] font-bold border transition-colors disabled:opacity-50 ${
+                                            selectedSub.status === st
+                                              ? 'bg-[#17243A] text-white border-[#17243A]'
+                                              : 'bg-white text-[#667085] border-[#E7EAF0] hover:text-[#17243A]'
+                                          }`}
+                                        >
+                                          {st}
+                                        </button>
+                                      ))}
+                                    </div>
+                                  </div>
+
+                                  {/* Reply to Citizen via Gmail */}
+                                  <div className="pt-3 border-t border-[#E7EAF0] space-y-2.5">
+                                    <div className="flex items-center gap-1.5">
+                                      <Mail className="w-3.5 h-3.5 text-[#C58B45] shrink-0" />
+                                      <h4 className="text-xs font-bold text-[#17243A]">
+                                        Reply to Citizen
+                                      </h4>
+                                    </div>
+
+                                    <p className="text-[11px] text-[#667085] bg-white rounded-lg border border-[#E7EAF0] px-2.5 py-2 leading-relaxed">
+                                      Use Gmail account{' '}
+                                      <span className="font-semibold text-[#17243A]">{INTENDED_SENDER_EMAIL}</span>.{' '}
+                                      Gmail will compose from whichever account is currently signed in and selected in your browser.
+                                    </p>
+
+                                    <textarea
+                                      rows={4}
+                                      value={replyDraft}
+                                      onChange={(e) => {
+                                        setReplyDraft(e.target.value);
+                                        if (replyError) setReplyError(null);
+                                      }}
+                                      placeholder="Write your official reply to the citizen..."
+                                      className="w-full p-2.5 rounded-xl border border-[#E7EAF0] bg-white text-xs text-[#17243A] focus:outline-none focus:border-[#17243A] leading-relaxed"
+                                    />
+
+                                    {replyError && (
+                                      <p className="text-[11px] text-red-600 flex items-center gap-1">
+                                        <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                                        <span>{replyError}</span>
+                                      </p>
+                                    )}
+
+                                    <div className="flex justify-end">
+                                      <button
+                                        type="button"
+                                        onClick={handleReplyViaGmail}
+                                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#17243A] hover:bg-[#243B53] text-white text-xs font-bold transition-colors min-h-[38px]"
+                                      >
+                                        <Mail className="w-3.5 h-3.5 text-[#C58B45]" />
+                                        <span>Reply via Gmail</span>
+                                        <ExternalLink className="w-3 h-3 opacity-80" />
+                                      </button>
+                                    </div>
+                                  </div>
+
+                                  {/* Admin Notes */}
+                                  <div className="pt-3 border-t border-[#E7EAF0] space-y-1.5">
+                                    <label className="text-xs font-bold text-[#17243A] block">
+                                      Admin Notes:
+                                    </label>
+                                    <textarea
+                                      rows={3}
+                                      value={notesDraft}
+                                      onChange={(e) => setNotesDraft(e.target.value)}
+                                      placeholder="Add internal office / follow-up notes..."
+                                      className="w-full p-2.5 rounded-xl border border-[#E7EAF0] bg-white text-xs text-[#17243A] focus:outline-none focus:border-[#17243A]"
+                                    />
+                                    <div className="flex items-center justify-between gap-2">
+                                      {updateFeedback ? (
+                                        <span className={`text-[11px] font-medium ${updateFeedback.type === 'success' ? 'text-emerald-700' : 'text-red-600'}`}>
+                                          {updateFeedback.text}
+                                        </span>
+                                      ) : (
+                                        <span />
+                                      )}
+                                      <button
+                                        type="button"
+                                        disabled={isSavingUpdate}
+                                        onClick={() => updateSubStatus(selectedSub.id, selectedSub.status, notesDraft)}
+                                        className="px-3 py-1.5 rounded-lg bg-[#17243A] hover:bg-[#243B53] text-white text-[11px] font-bold transition-colors disabled:opacity-50"
+                                      >
+                                        {isSavingUpdate ? 'Saving...' : 'Save Notes'}
+                                      </button>
+                                    </div>
+                                  </div>
+                                </div>
+                              )}
                             </div>
-                          </div>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="h-48 sm:h-64 flex flex-col items-center justify-center text-center text-[#667085] text-xs">
-                        <Users className="w-7 h-7 text-[#D0D6E2] mb-2" />
-                        <span>Select a petition from the left column to view full details.</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Tab 2: Development Projects */}
-            {activeTab === 'projects' && (
-              <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3">
-                <div className="flex items-center justify-between">
-                  <h4 className="text-xs sm:text-sm font-bold text-[#17243A]">
-                    Sanctioned Development Projects ({defaultProjects.length})
-                  </h4>
-                  <span className="text-xs text-[#667085]">
-                    Documented Works Archive
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {defaultProjects.map(p => (
-                    <div key={p.id} className="p-3.5 rounded-xl border border-[#E7EAF0] bg-white text-xs space-y-1">
-                      <div className="flex items-center justify-between">
-                        <span className="font-mono text-[#A66E2E] font-bold">{p.year}</span>
-                        <span className="px-2 py-0.5 rounded bg-[#FAF5EE] text-[#A66E2E] font-bold">{p.status}</span>
-                      </div>
-                      <div className="font-bold text-[#17243A] text-xs sm:text-sm">{p.title[lang]}</div>
-                      <div className="text-[#667085]">{p.village}, {p.taluka} • Ref: {p.officialRef}</div>
+                          );
+                        })}
                     </div>
-                  ))}
+                  )}
                 </div>
               </div>
             )}

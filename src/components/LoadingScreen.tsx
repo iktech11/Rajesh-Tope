@@ -29,7 +29,7 @@ export const LoadingScreen: React.FC<Props> = ({ onComplete, lang = 'en' }) => {
 
   useEffect(() => {
     const startTime = Date.now();
-    const duration = 2800; // 2.8 seconds
+    const duration = 1000; // Snappy 1.0 second intro
 
     const interval = setInterval(() => {
       const elapsed = Date.now() - startTime;
@@ -40,8 +40,8 @@ export const LoadingScreen: React.FC<Props> = ({ onComplete, lang = 'en' }) => {
         clearInterval(interval);
         setTimeout(() => {
           setVisible(false);
-          setTimeout(onComplete, 400);
-        }, 150);
+          setTimeout(onComplete, 250);
+        }, 80);
       }
     }, 30);
 

@@ -10,6 +10,7 @@ import {
   FileText,
   User,
   Phone,
+  Mail,
   MapPin,
   ShieldCheck,
   RotateCcw,
@@ -17,6 +18,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { ShiningText } from './ShiningText';
+import { isValidEmail } from '../utils/petitionEmail';
 
 interface Props {
   lang: Language;
@@ -25,10 +27,10 @@ interface Props {
 export const PublicConnect: React.FC<Props> = ({ lang }) => {
   const t = translations[lang];
 
-  // Exactly 5 fields
   const [formData, setFormData] = useState({
     fullName: '',
     mobile: '',
+    email: '',
     village: '',
     subject: '',
     message: '',
@@ -57,6 +59,14 @@ export const PublicConnect: React.FC<Props> = ({ lang }) => {
         : lang === 'hi'
           ? '१० अंकों का मान्य मोबाइल नंबर दर्ज करें'
           : 'Valid 10-digit mobile number is required';
+    }
+
+    if (!isValidEmail(formData.email)) {
+      newErrors.email = lang === 'mr'
+        ? 'वैध ईमेल पत्ता आवश्यक आहे'
+        : lang === 'hi'
+          ? 'मान्य ईमेल पता दर्ज करें'
+          : 'Valid Email Address is required';
     }
 
     if (!formData.village.trim()) {
@@ -104,6 +114,7 @@ export const PublicConnect: React.FC<Props> = ({ lang }) => {
         body: JSON.stringify({
           fullName: formData.fullName.trim(),
           mobile: formData.mobile.replace(/\D/g, ''),
+          email: formData.email.trim(),
           village: formData.village.trim(),
           subject: formData.subject.trim(),
           message: formData.message.trim(),
@@ -128,11 +139,11 @@ export const PublicConnect: React.FC<Props> = ({ lang }) => {
         const errData = await response.json().catch(() => ({}));
         setServerError(
           errData.error ||
-            (lang === 'mr'
-              ? 'निवेदन सबमिट करताना त्रुटी आली. कृपया पुन्हा प्रयत्न करा.'
-              : lang === 'hi'
-                ? 'आवेदन जमा करते समय त्रुटि हुई। कृपया पुनः प्रयास करें।'
-                : 'Unable to submit your representation. Please check your details and try again.')
+          (lang === 'mr'
+            ? 'निवेदन सबमिट करताना त्रुटी आली. कृपया पुन्हा प्रयत्न करा.'
+            : lang === 'hi'
+              ? 'आवेदन जमा करते समय त्रुटि हुई। कृपया पुनः प्रयास करें।'
+              : 'Unable to submit your representation. Please check your details and try again.')
         );
       }
     } catch {
@@ -154,6 +165,7 @@ export const PublicConnect: React.FC<Props> = ({ lang }) => {
             refNo: fallbackRef,
             fullName: formData.fullName.trim(),
             mobile: formData.mobile.replace(/\D/g, ''),
+            email: formData.email.trim(),
             village: formData.village.trim(),
             subject: formData.subject.trim(),
             message: formData.message.trim(),
@@ -188,6 +200,7 @@ export const PublicConnect: React.FC<Props> = ({ lang }) => {
     setFormData({
       fullName: '',
       mobile: '',
+      email: '',
       village: '',
       subject: '',
       message: '',
@@ -366,7 +379,28 @@ export const PublicConnect: React.FC<Props> = ({ lang }) => {
                       {errors.mobile && <p className="text-[11px] text-red-500 mt-1">{errors.mobile}</p>}
                     </div>
 
-                    {/* Field 3: Village / City */}
+                    {/* Field 3: Email Address */}
+                    <div>
+                      <label className="block text-xs font-semibold text-[#17243A] mb-1.5">
+                        Email Address <span className="text-red-500">*</span>
+                      </label>
+                      <div className="relative">
+                        <Mail className="w-4 h-4 text-[#667085] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          type="email"
+                          inputMode="email"
+                          autoComplete="email"
+                          value={formData.email}
+                          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                          placeholder="name@example.com"
+                          className={`w-full pl-9 pr-3.5 py-2.5 rounded-xl border text-xs sm:text-sm text-[#17243A] placeholder-[#667085]/70 focus:outline-none transition-colors min-h-[44px] ${errors.email ? 'border-red-500 bg-red-50/20' : 'border-[#E7EAF0] focus:border-[#17243A]'
+                            }`}
+                        />
+                      </div>
+                      {errors.email && <p className="text-[11px] text-red-500 mt-1">{errors.email}</p>}
+                    </div>
+
+                    {/* Field 4: Village / City */}
                     <div>
                       <label className="block text-xs font-semibold text-[#17243A] mb-1.5">
                         {t.connect.form.village} <span className="text-red-500">*</span>

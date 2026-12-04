@@ -1,5 +1,4 @@
-import React, { useEffect, useRef } from 'react';
-import gsap from 'gsap';
+import React from 'react';
 
 export type ShiningVariant =
   | 'amber'
@@ -44,37 +43,15 @@ export const ShiningText: React.FC<Props> = ({
   children,
   variant = 'royal',
   className = '',
-  duration = 7,
+  duration = 10,
 }) => {
-  const textRef = useRef<HTMLSpanElement>(null);
-
-  useEffect(() => {
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (prefersReducedMotion || !textRef.current) return;
-
-    const ctx = gsap.context(() => {
-      gsap.to(textRef.current, {
-        backgroundPosition: '200% 50%',
-        duration,
-        ease: 'none',
-        repeat: -1,
-      });
-    }, textRef);
-
-    return () => ctx.revert();
-  }, [duration]);
-
   return (
     <span
-      ref={textRef}
-      className={`inline-block bg-clip-text text-transparent ${className}`}
+      className={`inline-block bg-clip-text text-transparent animate-shining-text ${className}`}
       style={{
         backgroundImage: GRADIENT_PALETTES[variant],
         backgroundSize: '200% 100%',
-        backgroundPosition: '0% 50%',
+        animationDuration: `${duration}s`,
       }}
     >
       {children}

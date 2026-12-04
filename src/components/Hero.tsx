@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { Language } from '../types';
 import { translations } from '../data/translations';
 import { motion } from 'framer-motion';
@@ -10,9 +10,51 @@ interface Props {
   lang: Language;
 }
 
+const HERO_PHOTOS = [
+  {
+    src: 'images/rajesh-tope-portrait.jpg',
+    alt: 'Rajesh Tope - Official Portrait',
+    position: 'object-top',
+  },
+  {
+    src: 'images/hero-2.jpg',
+    alt: 'Rajesh Tope - Corona Yoddha Media Briefing',
+    position: 'object-center',
+  },
+  {
+    src: 'images/hero-3.jpg',
+    alt: 'Rajesh Tope - Editorial Graphic Portrait',
+    position: 'object-top',
+  },
+  {
+    src: 'images/hero-4.jpg',
+    alt: 'Rajesh Tope - Official Address',
+    position: 'object-top',
+  },
+  {
+    src: 'images/hero-5.jpg',
+    alt: 'Rajesh Tope - Public Leadership Press Conference',
+    position: 'object-center',
+  },
+];
+
 export const Hero: React.FC<Props> = ({ lang }) => {
   const t = translations[lang];
   const warriorRef = useRef<HTMLDivElement>(null);
+  const [activePhotoIndex, setActivePhotoIndex] = useState(0);
+
+  useEffect(() => {
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    const timer = window.setInterval(() => {
+      setActivePhotoIndex((prev) => (prev + 1) % HERO_PHOTOS.length);
+    }, 4200);
+
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     const prefersReducedMotion =
@@ -100,7 +142,7 @@ export const Hero: React.FC<Props> = ({ lang }) => {
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
-          
+
           {/* Main Content Column with staggered storytelling animation */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
@@ -158,7 +200,7 @@ export const Hero: React.FC<Props> = ({ lang }) => {
             </div>
 
             {/* Main Name: Rajesh Tope */}
-            <motion.h1 
+            <motion.h1
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.15, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
@@ -168,7 +210,7 @@ export const Hero: React.FC<Props> = ({ lang }) => {
             </motion.h1>
 
             {/* Official Titles & Credentials */}
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3, duration: 0.5 }}
@@ -186,7 +228,7 @@ export const Hero: React.FC<Props> = ({ lang }) => {
             </motion.div>
 
             {/* Narrative Description */}
-            <motion.p 
+            <motion.p
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4, duration: 0.5 }}
@@ -196,7 +238,7 @@ export const Hero: React.FC<Props> = ({ lang }) => {
             </motion.p>
 
             {/* Action CTA Buttons */}
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5, duration: 0.5 }}
@@ -227,7 +269,7 @@ export const Hero: React.FC<Props> = ({ lang }) => {
             </motion.div>
 
             {/* Quick Metrics Strip with Animated Counters */}
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.6, duration: 0.5 }}
@@ -261,55 +303,49 @@ export const Hero: React.FC<Props> = ({ lang }) => {
 
           </motion.div>
 
-          {/* Portrait Column: Seamless integration without card border or box */}
+          {/* Portrait Column: Full-frame rotating 5-photo showcase */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
+            initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.7, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.5, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-5 flex flex-col items-center lg:items-end order-1 lg:order-2"
           >
-            <div className="relative w-full max-w-[300px] sm:max-w-[360px] lg:max-w-[440px]">
-              <div className="relative aspect-[4/4.3] sm:aspect-[4/4.6] overflow-hidden">
-                <div
-                  data-parallax="image"
-                  className="w-full h-full"
-                  style={{
-                    maskImage:
-                      'radial-gradient(ellipse 76% 84% at 50% 45%, #000000 52%, rgba(0,0,0,0.68) 74%, transparent 98%)',
-                    WebkitMaskImage:
-                      'radial-gradient(ellipse 76% 84% at 50% 45%, #000000 52%, rgba(0,0,0,0.68) 74%, transparent 98%)',
-                  }}
-                >
-                  <img
-                    src={`${import.meta.env.BASE_URL}images/rajesh-tope-portrait.jpg`}
-                    alt="Rajesh Tope - Official Portrait"
-                    className="w-full h-full object-cover object-top"
-                    loading="eager"
-                  />
-                </div>
-                {/* Soft edge fade into clean white background */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#FFFFFF] via-[#FFFFFF]/45 to-transparent"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-[#FFFFFF] to-transparent"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[#FFFFFF] to-transparent"
-                />
+            <div className="relative w-full max-w-[340px] sm:max-w-[420px] lg:max-w-[480px]">
+              <div className="relative h-[280px] sm:h-[360px] lg:h-[420px] w-full overflow-hidden rounded-2xl bg-white/70">
+                {HERO_PHOTOS.map((photo, idx) => {
+                  const isActive = idx === activePhotoIndex;
+                  return (
+                    <img
+                      key={photo.src}
+                      src={`${import.meta.env.BASE_URL}${photo.src}`}
+                      alt={photo.alt}
+                      loading={idx === 0 ? 'eager' : 'lazy'}
+                      decoding="async"
+                      className={`absolute inset-0 w-full h-full object-contain object-center transition-opacity duration-700 ease-in-out ${
+                        isActive ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
+                      }`}
+                    />
+                  );
+                })}
               </div>
 
-              <div className="mt-1 flex items-center justify-center lg:justify-end gap-2 text-[11px] text-[#667085]">
-                <span className="text-[10px] font-mono tracking-widest uppercase text-[#A66E2E] font-semibold">
-                  Official Archive
-                </span>
-                <span aria-hidden="true">•</span>
-                <span className="font-semibold text-[#17243A]">
-                  {lang === 'mr' ? 'राजेश अंकुशराव टोपे' : 'Rajesh A. Tope'}
-                </span>
+              {/* Minimal slide indicator pills */}
+              <div
+                className="mt-2.5 flex items-center justify-center lg:justify-end gap-1.5"
+                aria-label="Hero photo gallery navigation"
+              >
+                {HERO_PHOTOS.map((photo, idx) => (
+                  <button
+                    key={photo.src}
+                    type="button"
+                    onClick={() => setActivePhotoIndex(idx)}
+                    aria-label={`Show photo ${idx + 1}`}
+                    className={`h-1.5 rounded-full transition-all duration-300 ${idx === activePhotoIndex
+                      ? 'w-6 bg-[#C58B45]'
+                      : 'w-1.5 bg-[#D0D6E2] hover:bg-[#829AB1]'
+                      }`}
+                  />
+                ))}
               </div>
             </div>
           </motion.div>
@@ -317,7 +353,7 @@ export const Hero: React.FC<Props> = ({ lang }) => {
         </div>
 
         {/* Scroll Down Indicator */}
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.8, duration: 0.5 }}

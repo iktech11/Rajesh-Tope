@@ -83,6 +83,7 @@ export interface PublicConnectSubmission {
   refNo: string;
   fullName: string;
   mobile: string;
+  email?: string;
   village: string;
   subject: string;
   message: string;

@@ -50,6 +50,7 @@ const submissionSchema = new mongoose.Schema({
   refNo: { type: String, required: true, unique: true },
   fullName: { type: String, required: true, trim: true },
   mobile: { type: String, required: true, trim: true },
+  email: { type: String, trim: true, default: '' },
   village: { type: String, required: true, trim: true },
   subject: { type: String, required: true, trim: true },
   message: { type: String, required: true, trim: true },
@@ -199,6 +200,7 @@ async function getAllSubmissions() {
       refNo: d.refNo,
       fullName: d.fullName,
       mobile: d.mobile,
+      email: d.email || '',
       village: d.village,
       subject: d.subject,
       message: d.message,
@@ -255,6 +257,33 @@ async function getAdminPasswordHash() {
   if (IS_PRODUCTION) {
     throw new Error('Database connection unavailable in production.');
   }
+
+  // In local dev without MongoDB, prefer the active Supabase admin_auth hash if configured
+  const supabaseUrl = process.env.SUPABASE_URL?.trim();
+  const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (supabaseUrl && supabaseKey) {
+    try {
+      const res = await fetch(
+        `${supabaseUrl.replace(/\/$/, '')}/rest/v1/admin_auth?key=eq.primary_admin&select=password_hash`,
+        {
+          headers: {
+            apikey: supabaseKey,
+            Authorization: `Bearer ${supabaseKey}`,
+          },
+          signal: AbortSignal.timeout(3000),
+        }
+      );
+      if (res.ok) {
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows[0]?.password_hash) {
+          return rows[0].password_hash;
+        }
+      }
+    } catch {
+      // Fall back to local data/admin-auth.json below
+    }
+  }
+
   try {
     const content = JSON.parse(fs.readFileSync(authFile, 'utf-8'));
     return content.passwordHash;
@@ -379,9 +408,9 @@ app.post('/api/submissions', async (req, res) => {
   submissionRateLimits.set(ip, rate);
 
   const body = req.body || {};
-  const { fullName, mobile, village, subject, message } = body;
+  const { fullName, mobile, email, village, subject, message } = body;
 
-  // Strict Validation of exactly the 5 requested fields
+  // Strict Validation of requested fields
   if (!fullName || typeof fullName !== 'string' || !fullName.trim()) {
     return res.status(400).json({ error: 'Full Name is required.' });
   }
@@ -389,6 +418,11 @@ app.post('/api/submissions', async (req, res) => {
   const cleanMobile = (typeof mobile === 'string' ? mobile : String(mobile || '')).replace(/\D/g, '');
   if (!cleanMobile || cleanMobile.length !== 10) {
     return res.status(400).json({ error: 'Valid 10-digit Mobile Number is required.' });
+  }
+
+  const cleanEmail = typeof email === 'string' ? email.trim() : '';
+  if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    return res.status(400).json({ error: 'Valid Email Address is required.' });
   }
 
   if (!village || typeof village !== 'string' || !village.trim()) {
@@ -412,6 +446,7 @@ app.post('/api/submissions', async (req, res) => {
     refNo,
     fullName: fullName.trim(),
     mobile: cleanMobile,
+    email: cleanEmail,
     village: village.trim(),
     subject: subject.trim(),
     message: message.trim(),
