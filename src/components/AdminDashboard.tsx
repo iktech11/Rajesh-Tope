@@ -164,9 +164,14 @@ export const AdminDashboard: React.FC<Props> = ({ isOpen, onClose, lang }) => {
     setUpdateFeedback(null);
   };
 
-  // Close Admin modal on browser/device Back button instead of leaving website
+  // Close Admin modal on browser/device Back button and lock background scroll
   useEffect(() => {
     if (!isOpen) return;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+
     const stateTag = { modal: 'admin-dashboard' };
     window.history.pushState(stateTag, '');
 
@@ -176,6 +181,8 @@ export const AdminDashboard: React.FC<Props> = ({ isOpen, onClose, lang }) => {
 
     window.addEventListener('popstate', handlePopState);
     return () => {
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
       window.removeEventListener('popstate', handlePopState);
     };
   }, [isOpen, onClose]);
@@ -349,14 +356,8 @@ export const AdminDashboard: React.FC<Props> = ({ isOpen, onClose, lang }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-black/60 backdrop-blur-sm"
-        onClick={onClose}
-      />
-
-      <div className="relative w-full max-w-5xl bg-white rounded-2xl shadow-elevated border border-[#E7EAF0] overflow-hidden z-10 max-h-[92vh] flex flex-col">
+    <div className="fixed inset-0 z-[100] flex flex-col bg-white overscroll-none">
+      <div className="relative w-full h-full bg-white overflow-hidden flex flex-col">
         {/* Header Bar */}
         <div className="px-5 py-3.5 border-b border-[#E7EAF0] bg-[#17243A] text-white flex items-center justify-between">
           <div className="flex items-center gap-2.5">
