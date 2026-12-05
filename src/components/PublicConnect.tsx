@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { Language } from '../types';
 import { translations } from '../data/translations';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -40,6 +40,50 @@ export const PublicConnect: React.FC<Props> = ({ lang }) => {
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [submittedCode, setSubmittedCode] = useState<string | null>(null);
+  const [flashSuccess, setFlashSuccess] = useState<{ title: string; message: string } | null>(null);
+  const flashTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (flashTimerRef.current !== null) {
+        window.clearTimeout(flashTimerRef.current);
+      }
+    };
+  }, []);
+
+  const triggerSuccessFlash = (hasValidEmail: boolean) => {
+    if (flashTimerRef.current !== null) {
+      window.clearTimeout(flashTimerRef.current);
+    }
+
+    const content =
+      lang === 'mr'
+        ? {
+            title: 'आपले निवेदन यशस्वीरित्या सादर झाले आहे!',
+            message: hasValidEmail
+              ? 'आमच्याशी संपर्क साधल्याबद्दल धन्यवाद. आपले निवेदन आम्हाला प्राप्त झाले आहे. आमची टीम आपल्या निवेदनाची तपासणी करून लवकरच ईमेलद्वारे आपल्याशी संपर्क साधेल.'
+              : 'आमच्याशी संपर्क साधल्याबद्दल धन्यवाद. आपले निवेदन आम्हाला प्राप्त झाले आहे. आमची टीम लवकरच आपल्या निवेदनाची तपासणी करेल.',
+          }
+        : lang === 'hi'
+          ? {
+              title: 'आपका निवेदन सफलतापूर्वक जमा हो गया है!',
+              message: hasValidEmail
+                ? 'हमसे संपर्क करने के लिए धन्यवाद। आपका निवेदन हमें प्राप्त हो गया है। हमारी टीम आपके निवेदन की समीक्षा करेगी और जल्द ही ईमेल के माध्यम से आपसे संपर्क करेगी।'
+                : 'हमसे संपर्क करने के लिए धन्यवाद। आपका निवेदन हमें प्राप्त हो गया है। हमारी टीम जल्द ही आपके निवेदन की समीक्षा करेगी।',
+            }
+          : {
+              title: 'Representation Submitted Successfully!',
+              message: hasValidEmail
+                ? 'Thank you for contacting us. Your representation has been received successfully. Our team will review your request and get in touch with you via email at the earliest.'
+                : 'Thank you for contacting us. Your representation has been received successfully. Our team will review your request at the earliest.',
+            };
+
+    setFlashSuccess(content);
+    flashTimerRef.current = window.setTimeout(() => {
+      setFlashSuccess(null);
+      flashTimerRef.current = null;
+    }, 4000);
+  };
 
   const validate = () => {
     const newErrors: Record<string, string> = {};
@@ -182,6 +226,7 @@ export const PublicConnect: React.FC<Props> = ({ lang }) => {
     } finally {
       setSubmitting(false);
       if (didSucceed) {
+        triggerSuccessFlash(isValidEmail(formData.email));
         try {
           confetti({
             particleCount: 50,
@@ -487,6 +532,34 @@ export const PublicConnect: React.FC<Props> = ({ lang }) => {
         </div>
 
       </div>
+
+      {/* Additional 4-Second Multilingual Success Flash Notification */}
+      <AnimatePresence>
+        {flashSuccess && (
+          <motion.div
+            key="representation-success-flash"
+            initial={{ opacity: 0, y: 16, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.98 }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            role="status"
+            aria-live="polite"
+            className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 sm:max-w-md z-50 bg-white border border-emerald-200 rounded-2xl shadow-elevated p-4 flex items-start gap-3"
+          >
+            <div className="w-8 h-8 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
+              <CheckCircle2 className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <h4 className="text-xs sm:text-sm font-bold text-[#17243A] leading-snug">
+                {flashSuccess.title}
+              </h4>
+              <p className="text-[11px] sm:text-xs text-[#667085] mt-1 leading-relaxed">
+                {flashSuccess.message}
+              </p>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 };

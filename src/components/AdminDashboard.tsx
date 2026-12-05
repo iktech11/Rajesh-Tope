@@ -16,7 +16,6 @@ import {
 } from 'lucide-react';
 import {
   buildGmailComposeUrl,
-  INTENDED_SENDER_EMAIL,
   isValidEmail
 } from '../utils/petitionEmail';
 
@@ -647,12 +646,6 @@ export const AdminDashboard: React.FC<Props> = ({ isOpen, onClose, lang }) => {
                                         Reply to Citizen
                                       </h4>
                                     </div>
-
-                                    <p className="text-[11px] text-[#667085] bg-white rounded-lg border border-[#E7EAF0] px-2.5 py-2 leading-relaxed">
-                                      Use Gmail account{' '}
-                                      <span className="font-semibold text-[#17243A]">{INTENDED_SENDER_EMAIL}</span>.{' '}
-                                      Gmail will compose from whichever account is currently signed in and selected in your browser.
-                                    </p>
 
                                     <textarea
                                       rows={4}
