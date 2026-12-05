@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import type { Language } from './types';
 import { LoadingScreen } from './components/LoadingScreen';
 import { PremiumWhiteBackground } from './components/PremiumWhiteBackground';
+import { ScrollProgressLine } from './components/ScrollProgressLine';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { AboutMe } from './components/AboutMe';
@@ -41,6 +42,9 @@ export function App() {
     <div className="relative min-h-screen bg-[#FFFFFF] text-[#17243A] flex flex-col font-sans selection:bg-[#C58B45]/20 selection:text-[#17243A] overflow-x-clip w-full">
       {/* Subtle Animated White, Silver-Blue & Gold Background */}
       <PremiumWhiteBackground />
+
+      {/* Smooth Top Scroll Progress Shine Line */}
+      <ScrollProgressLine />
 
       {/* 2-Second Branded Loading Screen on initial visit */}
       {isLoading && (
