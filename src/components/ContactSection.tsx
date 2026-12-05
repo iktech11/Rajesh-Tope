@@ -54,22 +54,10 @@ export const ContactSection: React.FC<Props> = ({ lang }) => {
 
   const offices = [
     {
-      title: t.contact.ghansawangiOfficeTitle,
-      address: t.contact.ghansawangiAddress,
-      tag: 'Ghansawangi Taluka',
-      mapUrl: 'https://www.google.com/maps/place/Ghansawangi,+Maharashtra'
-    },
-    {
       title: t.contact.jalnaOfficeTitle,
       address: t.contact.jalnaAddress,
       tag: 'Jalna District HQ',
-      mapUrl: 'https://www.google.com/maps/place/Jalna,+Maharashtra'
-    },
-    {
-      title: t.contact.mumbaiOfficeTitle,
-      address: t.contact.mumbaiAddress,
-      tag: 'State Capital Liaison',
-      mapUrl: 'https://www.google.com/maps/place/Mantralaya,+Mumbai'
+      mapUrl: 'https://maps.app.goo.gl/wJ8NRut215tBREaw5?g_st=ac'
     }
   ];
 
@@ -92,8 +80,8 @@ export const ContactSection: React.FC<Props> = ({ lang }) => {
           <div className="w-12 h-1 bg-[#C58B45] mt-3 rounded-full" />
         </div>
 
-        {/* Office Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 mb-6 sm:mb-8">
+        {/* Office Card */}
+        <div className="grid grid-cols-1 max-w-xl gap-4 sm:gap-5 mb-6 sm:mb-8">
           {offices.map((office, idx) => (
             <motion.div
               key={idx}
