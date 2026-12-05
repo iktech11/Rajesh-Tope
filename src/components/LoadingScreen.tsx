@@ -29,7 +29,7 @@ export const LoadingScreen: React.FC<Props> = ({ onComplete, lang = 'en' }) => {
 
   useEffect(() => {
     const startTime = Date.now();
-    const duration = 1000; // Snappy 1.0 second intro
+    const duration = 2200; // 2.2 seconds smooth intro
 
     const interval = setInterval(() => {
       const elapsed = Date.now() - startTime;
@@ -40,8 +40,8 @@ export const LoadingScreen: React.FC<Props> = ({ onComplete, lang = 'en' }) => {
         clearInterval(interval);
         setTimeout(() => {
           setVisible(false);
-          setTimeout(onComplete, 250);
-        }, 80);
+          setTimeout(onComplete, 350);
+        }, 120);
       }
     }, 30);
 
@@ -291,42 +291,23 @@ export const LoadingScreen: React.FC<Props> = ({ onComplete, lang = 'en' }) => {
                 }}
               />
 
-              {/* Glowing RT Rounded Square */}
+              {/* Glowing Avatar Circle */}
               <div
                 ref={badgeRef}
-                className="relative overflow-hidden w-24 h-24 sm:w-28 sm:h-28 rounded-[24px] sm:rounded-[28px] bg-gradient-to-br from-[#0C1829] via-[#17243A] to-[#0A1320] border-[2.5px] border-[#D4A259] flex items-center justify-center shadow-[0_10px_28px_rgba(23,36,58,0.28)]"
+                className="relative overflow-hidden w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-[#17243A] border-[3px] border-[#D4A259] flex items-center justify-center shadow-[0_10px_28px_rgba(23,36,58,0.28)]"
               >
+                <img
+                  src={`${import.meta.env.BASE_URL}images/rajesh-tope-avatar.jpg`}
+                  alt="Shri Rajesh Tope"
+                  className="w-full h-full object-cover object-top rounded-full"
+                />
+
                 {/* Diagonal Light Sweep */}
                 <span
                   ref={badgeShineRef}
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-[#FDE68A]/40 to-transparent skew-x-[-22deg]"
+                  className="pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-[#FDE68A]/35 to-transparent skew-x-[-22deg]"
                 />
-
-                {/* Crisp White RT Letters */}
-                <span className="relative z-10 text-4xl sm:text-5xl font-extrabold tracking-tight text-white font-sans select-none drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)]">
-                  RT
-                </span>
-
-                {/* Diagonal Gold Swoosh across RT */}
-                <svg
-                  className="pointer-events-none absolute inset-0 w-full h-full z-20"
-                  viewBox="0 0 112 112"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <defs>
-                    <linearGradient id="rtSwooshGold" x1="15%" y1="80%" x2="85%" y2="35%">
-                      <stop offset="0%" stopColor="#B87B32" />
-                      <stop offset="50%" stopColor="#FDE68A" />
-                      <stop offset="100%" stopColor="#D4A259" />
-                    </linearGradient>
-                  </defs>
-                  <path
-                    d="M20 84 C42 66 68 53 94 46 C70 57 46 70 20 84 Z"
-                    fill="url(#rtSwooshGold)"
-                  />
-                </svg>
               </div>
 
               {/* Subtle Top-Right Star Glint */}

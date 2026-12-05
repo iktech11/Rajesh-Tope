@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { Language, DevelopmentProject } from '../types';
 import { translations } from '../data/translations';
 import { developmentProjects } from '../data/politicalData';
@@ -33,6 +34,7 @@ export const DevelopmentWork: React.FC<Props> = ({ lang }) => {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [activeProject, setActiveProject] = useState<DevelopmentProject | null>(null);
   const [isWorkModalOpen, setIsWorkModalOpen] = useState(false);
+  const pushedHistoryRef = useRef(false);
 
   // Lock background page scroll whenever the Development Work pop-up or project detail modal is open
   useEffect(() => {
@@ -46,6 +48,42 @@ export const DevelopmentWork: React.FC<Props> = ({ lang }) => {
       document.body.style.overflow = prevBodyOverflow;
     };
   }, [isWorkModalOpen, activeProject]);
+
+  // Handle browser/device Back button so pressing Back closes the pop-up instead of exiting the site
+  useEffect(() => {
+    if (!isWorkModalOpen && !activeProject) return;
+
+    if (!pushedHistoryRef.current) {
+      window.history.pushState({ modal: 'development-work' }, '');
+      pushedHistoryRef.current = true;
+    }
+
+    const handlePopState = () => {
+      if (activeProject) {
+        setActiveProject(null);
+        window.history.pushState({ modal: 'development-work' }, '');
+        return;
+      }
+      if (isWorkModalOpen) {
+        pushedHistoryRef.current = false;
+        setIsWorkModalOpen(false);
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, [isWorkModalOpen, activeProject]);
+
+  const closeWorkModal = () => {
+    setActiveProject(null);
+    setIsWorkModalOpen(false);
+    if (pushedHistoryRef.current) {
+      pushedHistoryRef.current = false;
+      window.history.back();
+    }
+  };
 
   const categories = [
     { id: 'all', label: t.work.allCategories },
@@ -128,45 +166,47 @@ export const DevelopmentWork: React.FC<Props> = ({ lang }) => {
 
       </div>
 
-      {/* Full Development Work Pop-up Modal */}
-      <AnimatePresence>
-        {isWorkModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 overscroll-none">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-black/60 backdrop-blur-sm"
-              onClick={() => setIsWorkModalOpen(false)}
-            />
+      {/* Full Development Work Pop-up Modal (portaled to document.body so it sits above fixed Header) */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {isWorkModalOpen && (
+              <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 overscroll-none">
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="fixed inset-0 bg-black/60 backdrop-blur-sm"
+                  onClick={closeWorkModal}
+                />
 
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96, y: 10 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 10 }}
-              className="relative w-full max-w-6xl bg-[#F7F8FA] rounded-2xl shadow-elevated border border-[#E7EAF0] overflow-hidden z-10 max-h-[90vh] flex flex-col"
-            >
-              {/* Sticky Top Bar with always-visible Cancel/Close button in top-right corner */}
-              <div className="sticky top-0 z-20 px-4 sm:px-5 py-3.5 bg-[#17243A] text-white flex items-center justify-between gap-3 shrink-0 border-b border-white/10">
-                <div className="min-w-0">
-                  <div className="text-[10px] font-mono uppercase tracking-wider text-[#C58B45] font-bold">
-                    {t.work.tag}
-                  </div>
-                  <h3 className="text-sm sm:text-base font-bold truncate">
-                    {t.work.heading}
-                  </h3>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setIsWorkModalOpen(false)}
-                  title="Close"
-                  aria-label="Close"
-                  className="p-2 rounded-lg bg-white/15 hover:bg-white/25 text-white transition-colors min-h-[38px] min-w-[38px] flex items-center justify-center shrink-0"
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.96, y: 10 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.96, y: 10 }}
+                  className="relative w-full max-w-6xl bg-[#F7F8FA] rounded-2xl shadow-elevated border border-[#E7EAF0] overflow-hidden z-10 max-h-[90vh] flex flex-col"
                 >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
+                  {/* Sticky Top Bar with always-visible Cancel/Close button in top-right corner */}
+                  <div className="sticky top-0 z-20 px-4 sm:px-5 py-3.5 bg-[#17243A] text-white flex items-center justify-between gap-3 shrink-0 border-b border-white/10">
+                    <div className="min-w-0">
+                      <div className="text-[10px] font-mono uppercase tracking-wider text-[#C58B45] font-bold">
+                        {t.work.tag}
+                      </div>
+                      <h3 className="text-sm sm:text-base font-bold truncate">
+                        {t.work.heading}
+                      </h3>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={closeWorkModal}
+                      title="Close"
+                      aria-label="Close"
+                      className="p-2 rounded-lg bg-white/15 hover:bg-white/25 text-white transition-colors min-h-[38px] min-w-[38px] flex items-center justify-center shrink-0"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
 
               {/* Scrollable Pop-up Content (only this scrolls; background page is locked) */}
               <div className="p-4 sm:p-6 overflow-y-auto overscroll-contain flex-1 space-y-5">
@@ -284,12 +324,16 @@ export const DevelopmentWork: React.FC<Props> = ({ lang }) => {
             </motion.div>
           </div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>,
+      document.body
+      )}
 
-      {/* Project Detail Modal (NO PHOTO) */}
-      <AnimatePresence>
-        {activeProject && (
-          <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+      {/* Project Detail Modal (NO PHOTO, portaled to document.body above Development Work modal) */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {activeProject && (
+              <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -381,7 +425,9 @@ export const DevelopmentWork: React.FC<Props> = ({ lang }) => {
             </motion.div>
           </div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>,
+      document.body
+      )}
 
     </section>
   );

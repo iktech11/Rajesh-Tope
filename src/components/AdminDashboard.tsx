@@ -16,6 +16,8 @@ import {
 } from 'lucide-react';
 import {
   buildGmailComposeUrl,
+  buildMailtoComposeUrl,
+  isMobileDevice,
   isValidEmail
 } from '../utils/petitionEmail';
 
@@ -162,6 +164,22 @@ export const AdminDashboard: React.FC<Props> = ({ isOpen, onClose, lang }) => {
     setUpdateFeedback(null);
   };
 
+  // Close Admin modal on browser/device Back button instead of leaving website
+  useEffect(() => {
+    if (!isOpen) return;
+    const stateTag = { modal: 'admin-dashboard' };
+    window.history.pushState(stateTag, '');
+
+    const handlePopState = () => {
+      onClose();
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, [isOpen, onClose]);
+
   const handleReplyViaGmail = () => {
     if (!selectedSub) return;
     setReplyError(null);
@@ -176,12 +194,18 @@ export const AdminDashboard: React.FC<Props> = ({ isOpen, onClose, lang }) => {
       return;
     }
 
-    const gmailUrl = buildGmailComposeUrl({
+    const payload = {
       to: selectedSub.email!,
       subject: selectedSub.subject,
       body: replyDraft,
-    });
+    };
 
+    if (isMobileDevice()) {
+      window.location.href = buildMailtoComposeUrl(payload);
+      return;
+    }
+
+    const gmailUrl = buildGmailComposeUrl(payload);
     window.open(gmailUrl, '_blank', 'noopener,noreferrer');
   };
 
